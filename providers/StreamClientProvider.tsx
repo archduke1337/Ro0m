@@ -32,9 +32,14 @@ const StreamVideoProvider = ({ children }: { children: ReactNode }) => {
     let mounted = true;
     let client: StreamVideoClient | undefined;
 
+    // Disconnect any existing client before creating a new one
+    if (videoClient) {
+      videoClient.disconnectUser().catch(() => {});
+    }
+
     setVideoClient(undefined);
 
-    const timer = setTimeout(async () => {
+    const initClient = async () => {
       if (!mounted) return;
 
       try {
@@ -63,11 +68,12 @@ const StreamVideoProvider = ({ children }: { children: ReactNode }) => {
         setVideoClient(undefined);
         setConnectionError('Unable to connect to Stream. Please refresh and try again.');
       }
-    }, 50);
+    };
+
+    initClient();
 
     return () => {
       mounted = false;
-      clearTimeout(timer);
 
       if (client) {
         client.disconnectUser().catch((error) => {
@@ -75,7 +81,7 @@ const StreamVideoProvider = ({ children }: { children: ReactNode }) => {
         });
       }
     };
-  }, [isLoaded, user?.id, user?.username, user?.imageUrl]);
+  }, [isLoaded, user?.id, user?.username, user?.imageUrl, videoClient]);
 
   if (!isLoaded) return <Loader />;
 
