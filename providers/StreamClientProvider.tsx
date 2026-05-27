@@ -1,6 +1,6 @@
 'use client';
 
-import { ReactNode, useEffect, useState } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import { StreamVideoClient, StreamVideo } from '@stream-io/video-react-sdk';
 import { useUser } from '@clerk/nextjs';
 
@@ -13,6 +13,8 @@ const StreamVideoProvider = ({ children }: { children: ReactNode }) => {
   const [videoClient, setVideoClient] = useState<StreamVideoClient>();
   const [connectionError, setConnectionError] = useState<string | null>(null);
   const { user, isLoaded } = useUser();
+
+  const prevClientRef = useRef<StreamVideoClient | undefined>(undefined);
 
   useEffect(() => {
     if (!isLoaded) return;
@@ -32,9 +34,10 @@ const StreamVideoProvider = ({ children }: { children: ReactNode }) => {
     let mounted = true;
     let client: StreamVideoClient | undefined;
 
-    // Disconnect any existing client before creating a new one
-    if (videoClient) {
-      videoClient.disconnectUser().catch(() => {});
+    // Disconnect previous client if it hasn't been disconnected yet
+    if (prevClientRef.current) {
+      prevClientRef.current.disconnectUser().catch(() => {});
+      prevClientRef.current = undefined;
     }
 
     setVideoClient(undefined);
@@ -58,6 +61,7 @@ const StreamVideoProvider = ({ children }: { children: ReactNode }) => {
           return;
         }
 
+        prevClientRef.current = client;
         setConnectionError(null);
         setVideoClient(client);
       } catch (error) {
@@ -81,7 +85,7 @@ const StreamVideoProvider = ({ children }: { children: ReactNode }) => {
         });
       }
     };
-  }, [isLoaded, user?.id, user?.username, user?.imageUrl, videoClient]);
+  }, [isLoaded, user?.id, user?.username, user?.imageUrl]);
 
   if (!isLoaded) return <Loader />;
 
