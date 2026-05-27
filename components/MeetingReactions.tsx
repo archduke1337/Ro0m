@@ -97,7 +97,7 @@ const MeetingReactions = () => {
               transition={{ duration: 0.15, ease: 'easeOut' }}
               className="absolute bottom-full mb-3 left-1/2 -translate-x-1/2"
             >
-              <div className="flex items-center gap-1 p-2 rounded-swift-lg bg-bg-elevated border border-border-subtle shadow-swift-lg">
+              <div className="flex items-center gap-1 p-2 rounded-swift-lg bg-bg-elevated border border-border-subtle shadow-swift-lg" role="menu" aria-label="Reactions">
                 {REACTIONS.map(({ emoji, label }) => (
                   <motion.button
                     key={emoji}
@@ -111,6 +111,7 @@ const MeetingReactions = () => {
                     className="size-10 flex items-center justify-center rounded-swift text-2xl hover:bg-accent-muted transition-colors"
                     title={label}
                     aria-label={`React with ${label}`}
+                    role="menuitem"
                   >
                     {emoji}
                   </motion.button>

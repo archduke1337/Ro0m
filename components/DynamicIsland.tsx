@@ -61,7 +61,7 @@ const DynamicIsland = () => {
   const Icon = data?.icon || Bell;
 
   return (
-    <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[200] pointer-events-none">
+    <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[200] pointer-events-none" role="status" aria-live="polite">
       <motion.div
         initial={false}
         animate={{

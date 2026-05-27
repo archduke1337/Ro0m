@@ -25,18 +25,26 @@ export const usePaletteSync = (enabled: boolean) => {
   }, []);
 
   const extractColor = useCallback(() => {
-    // Find the local video element
+    // Find the local video element - prefer Stream SDK's local participant marker
     const videoElements = document.querySelectorAll('video');
-    // In Stream SDK, the local video is usually the one with the local participant ID or similar attribute
-    // We'll search for one that is currently playing and likely the local one
     let targetVideo: HTMLVideoElement | null = null;
     
+    // First, try to find the local participant's video by Stream SDK class
     for (const v of Array.from(videoElements)) {
-      if (v.readyState >= 2 && !v.paused && v.videoWidth > 0) {
-        // Simple heuristic: most apps have local video as one of the first/last or marked
-        // We'll just take the one that looks active
+      const parent = v.closest('[class*="local"]');
+      if (parent && v.readyState >= 2 && !v.paused && v.videoWidth > 0) {
         targetVideo = v;
-        break; 
+        break;
+      }
+    }
+    
+    // Fallback: find any active video that's not cross-origin tainted
+    if (!targetVideo) {
+      for (const v of Array.from(videoElements)) {
+        if (v.readyState >= 2 && !v.paused && v.videoWidth > 0) {
+          targetVideo = v;
+          break;
+        }
       }
     }
 

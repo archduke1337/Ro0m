@@ -35,6 +35,7 @@ export const useGetCalls = () => {
         // https://getstream.io/video/docs/react/guides/querying-calls/#filters
         const { calls: fetchedCalls } = await client.queryCalls({
           sort: [{ field: 'starts_at', direction: -1 }],
+          limit: 50,
           filter_conditions: {
             starts_at: { $exists: true },
             $or: [

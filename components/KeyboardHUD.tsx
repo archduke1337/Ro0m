@@ -47,7 +47,7 @@ const KeyboardHUD = () => {
   return (
     <AnimatePresence>
       {visible && data && (
-        <div className="fixed inset-0 pointer-events-none z-[100] flex items-center justify-center">
+        <div className="fixed inset-0 pointer-events-none z-[100] flex items-center justify-center" role="status" aria-live="polite">
           <motion.div
             initial={{ opacity: 0, scale: 0.85, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}

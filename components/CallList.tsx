@@ -20,6 +20,7 @@ const CallList = ({ type }: { type: "ended" | "upcoming" | "recordings" }) => {
 
   useEffect(() => {
     let isCancelled = false;
+    let fetchTimeout: ReturnType<typeof setTimeout> | null = null;
 
     const fetchRecordings = async () => {
       if (!callRecordings?.length) {
@@ -52,10 +53,15 @@ const CallList = ({ type }: { type: "ended" | "upcoming" | "recordings" }) => {
       }
     };
 
-    if (type === "recordings") fetchRecordings();
+    if (type === "recordings") {
+      // Debounce to prevent rapid re-fetches when callRecordings reference changes
+      if (fetchTimeout) clearTimeout(fetchTimeout);
+      fetchTimeout = setTimeout(fetchRecordings, 100);
+    }
 
     return () => {
       isCancelled = true;
+      if (fetchTimeout) clearTimeout(fetchTimeout);
     };
   }, [type, callRecordings, toast]);
 
@@ -117,7 +123,7 @@ const CallList = ({ type }: { type: "ended" | "upcoming" | "recordings" }) => {
               handleClick={() => {
                 if (isRecording) {
                   const url = (meeting as CallRecording).url;
-                  if (url) router.push(url);
+                  if (url) window.open(url, '_blank', 'noopener');
                   else toast({ title: "Error", description: "Recording URL not found", variant: "destructive" });
                 } else {
                   openMeeting((meeting as Call).id);
