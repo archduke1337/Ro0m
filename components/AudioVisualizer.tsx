@@ -29,8 +29,12 @@ const AudioVisualizer = () => {
       return () => {
         document.removeEventListener('click', resumeOnInteraction);
         document.removeEventListener('keydown', resumeOnInteraction);
+        ctx.close();
       };
     }
+    return () => {
+      ctx.close();
+    };
   }, []);
 
   useEffect(() => {

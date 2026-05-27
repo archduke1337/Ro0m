@@ -9,11 +9,11 @@ const EndCallButton = () => {
   const call = useCall();
   const router = useRouter();
 
-  if (!call) return null;
-
   // https://getstream.io/video/docs/react/guides/call-and-participant-state/#participant-state-3
   const { useLocalParticipant } = useCallStateHooks();
   const localParticipant = useLocalParticipant();
+
+  if (!call) return null;
 
   const isMeetingOwner =
     localParticipant &&

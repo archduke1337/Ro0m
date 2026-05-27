@@ -52,21 +52,26 @@ export const usePaletteSync = (enabled: boolean) => {
     const context = canvas.getContext('2d');
     if (!context) return;
 
-    // Small dimensions for performance
-    canvas.width = 10;
-    canvas.height = 10;
-    
-    context.drawImage(targetVideo, 0, 0, 10, 10);
-    const imageData = context.getImageData(0, 0, 10, 10).data;
-
-    let r = 0, g = 0, b = 0;
-    for (let i = 0; i < imageData.length; i += 4) {
-      r += imageData[i];
-      g += imageData[i + 1];
-      b += imageData[i + 2];
+    let imageData: ImageData;
+    try {
+      // Small dimensions for performance
+      canvas.width = 10;
+      canvas.height = 10;
+      context.drawImage(targetVideo, 0, 0, 10, 10);
+      imageData = context.getImageData(0, 0, 10, 10);
+    } catch {
+      // Canvas may be tainted by cross-origin video (e.g., remote participant)
+      return;
     }
 
-    const count = imageData.length / 4;
+    let r = 0, g = 0, b = 0;
+    for (let i = 0; i < imageData.data.length; i += 4) {
+      r += imageData.data[i];
+      g += imageData.data[i + 1];
+      b += imageData.data[i + 2];
+    }
+
+    const count = imageData.data.length / 4;
     const avgR = Math.round(r / count);
     const avgG = Math.round(g / count);
     const avgB = Math.round(b / count);

@@ -4,14 +4,15 @@ import { Call, useStreamVideoClient } from '@stream-io/video-react-sdk';
 
 const getTimestamp = (value?: string | Date) => {
   if (!value) return 0;
-  return new Date(value).getTime();
+  const ts = new Date(value).getTime();
+  return Number.isNaN(ts) ? 0 : ts;
 };
 
 export const useGetCalls = () => {
   const { user } = useUser();
   const client = useStreamVideoClient();
   const [calls, setCalls] = useState<Call[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
@@ -23,14 +24,16 @@ export const useGetCalls = () => {
   }, []);
 
   useEffect(() => {
+    let isCancelled = false;
+
     const loadCalls = async () => {
       if (!client || !user?.id) return;
-      
+
       setIsLoading(true);
 
       try {
         // https://getstream.io/video/docs/react/guides/querying-calls/#filters
-        const { calls } = await client.queryCalls({
+        const { calls: fetchedCalls } = await client.queryCalls({
           sort: [{ field: 'starts_at', direction: -1 }],
           filter_conditions: {
             starts_at: { $exists: true },
@@ -41,15 +44,21 @@ export const useGetCalls = () => {
           },
         });
 
-        setCalls(calls ?? []);
+        if (isCancelled) return;
+        setCalls(fetchedCalls ?? []);
       } catch (error) {
+        if (isCancelled) return;
         console.error(error);
       } finally {
-        setIsLoading(false);
+        if (!isCancelled) setIsLoading(false);
       }
     };
 
     loadCalls();
+
+    return () => {
+      isCancelled = true;
+    };
   }, [client, user?.id]);
 
   const endedCalls = useMemo(() => {

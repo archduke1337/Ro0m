@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { Dialog, DialogContent } from './ui/dialog';
@@ -174,6 +174,10 @@ const CommandPalette = () => {
   const filteredCommands = commands.filter((cmd) =>
     cmd.label.toLowerCase().includes(search.toLowerCase())
   );
+  const commandsRef = useRef(filteredCommands);
+  commandsRef.current = filteredCommands;
+  const selectedIndexRef = useRef(selectedIndex);
+  selectedIndexRef.current = selectedIndex;
 
   // Group by category
   const groupedCommands = {
@@ -196,7 +200,8 @@ const CommandPalette = () => {
       // Only handle navigation keys when palette is open
       if (!open) return;
 
-      const count = filteredCommands.length;
+      const cmds = commandsRef.current;
+      const count = cmds.length;
 
       switch (e.key) {
         case 'ArrowDown':
@@ -215,9 +220,10 @@ const CommandPalette = () => {
           break;
         case 'Enter':
           e.preventDefault();
-          if (selectedIndex >= 0 && selectedIndex < count) {
-            filteredCommands[selectedIndex].action();
-          }
+          { const idx = selectedIndexRef.current;
+          if (idx >= 0 && idx < count) {
+            cmds[idx].action();
+          } }
           break;
         case 'Escape':
           setOpen(false);
@@ -236,7 +242,7 @@ const CommandPalette = () => {
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('open-command-palette', handleOpen);
     };
-  }, [open, filteredCommands.length, selectedIndex]);
+  }, [open]);
 
   // Reset selection when search changes
   useEffect(() => {

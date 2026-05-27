@@ -17,11 +17,10 @@ export const useGetCallById = (id?: string | string[] | null) => {
       return;
     }
 
+    setIsCallLoading(true);
     let isCancelled = false;
 
     const loadCall = async () => {
-      setIsCallLoading(true);
-
       try {
         // https://getstream.io/video/docs/react/guides/querying-calls/#filters
         const { calls } = await client.queryCalls({ filter_conditions: { id: callId } });

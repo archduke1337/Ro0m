@@ -44,7 +44,11 @@ const MeetingTypeList = () => {
   useEffect(() => {
     const handleInstantMeeting = () => setMeetingState('isInstantMeeting');
     const handleJoinMeeting = () => setMeetingState('isJoiningMeeting');
-    const handleScheduleMeeting = () => setMeetingState('isScheduleMeeting');
+    const handleScheduleMeeting = () => {
+      setCallDetail(undefined);
+      setValues({ ...initialValues, dateTime: new Date() });
+      setMeetingState('isScheduleMeeting');
+    };
 
     window.addEventListener('open-instant-meeting', handleInstantMeeting);
     window.addEventListener('open-join-meeting', handleJoinMeeting);

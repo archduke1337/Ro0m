@@ -37,7 +37,7 @@ type ParticipantWithHandState = {
 
 const MeetingRoom = () => {
   const searchParams = useSearchParams();
-  const isPersonalRoom = !!searchParams.get('personal');
+  const isPersonalRoom = !!searchParams?.get('personal');
   const router = useRouter();
   const call = useCall();
   const [layout, setLayout] = useState<CallLayoutType>('speaker-left');
@@ -222,17 +222,6 @@ const MeetingRoom = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [microphone, camera, isMute, isCameraMute, toggleHand, playSound, isPaletteSyncEnabled, isFocusModeEnabled]);
 
-  const CallLayout = () => {
-    switch (layout) {
-      case 'grid':
-        return <PaginatedGridLayout />;
-      case 'speaker-right':
-        return <SpeakerLayout participantsBarPosition="left" />;
-      default:
-        return <SpeakerLayout participantsBarPosition="right" />;
-    }
-  };
-
   if (callingState === CallingState.LEFT) {
     return (
       <div className="flex-center h-screen w-full bg-bg-primary text-fg-primary">
@@ -274,7 +263,7 @@ const MeetingRoom = () => {
         </div>
 
         <div className="flex size-full max-w-[1000px] items-center">
-          <CallLayout />
+          <CallLayout layout={layout} />
         </div>
         <div
           className={cn('h-[calc(100vh-86px)] hidden ml-2', {
@@ -378,6 +367,17 @@ const MeetingRoom = () => {
       </div>
     </section>
   );
+};
+
+const CallLayout = ({ layout }: { layout: CallLayoutType }) => {
+  switch (layout) {
+    case 'grid':
+      return <PaginatedGridLayout />;
+    case 'speaker-right':
+      return <SpeakerLayout participantsBarPosition="left" />;
+    default:
+      return <SpeakerLayout participantsBarPosition="right" />;
+  }
 };
 
 export default MeetingRoom;
