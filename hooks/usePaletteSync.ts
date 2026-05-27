@@ -6,6 +6,24 @@ export const usePaletteSync = (enabled: boolean) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
+  // Save original CSS custom property values to restore on disable
+  const originalValuesRef = useRef<{ accent: string; accentMuted: string } | null>(null);
+
+  const saveOriginalValues = useCallback(() => {
+    if (originalValuesRef.current) return;
+    const style = document.documentElement.style;
+    originalValuesRef.current = {
+      accent: style.getPropertyValue('--accent-primary') || '255, 255, 255',
+      accentMuted: style.getPropertyValue('--accent-primary-muted') || '255, 255, 255, 0.15',
+    };
+  }, []);
+
+  const restoreOriginalValues = useCallback(() => {
+    if (!originalValuesRef.current) return;
+    document.documentElement.style.setProperty('--accent-primary', originalValuesRef.current.accent);
+    document.documentElement.style.setProperty('--accent-primary-muted', originalValuesRef.current.accentMuted);
+  }, []);
+
   const extractColor = useCallback(() => {
     // Find the local video element
     const videoElements = document.querySelectorAll('video');
@@ -23,6 +41,8 @@ export const usePaletteSync = (enabled: boolean) => {
     }
 
     if (!targetVideo || !enabled) return;
+
+    saveOriginalValues();
 
     if (!canvasRef.current) {
       canvasRef.current = document.createElement('canvas');
@@ -63,20 +83,21 @@ export const usePaletteSync = (enabled: boolean) => {
 
     document.documentElement.style.setProperty('--accent-primary', `${avgR}, ${avgG}, ${avgB}`);
     document.documentElement.style.setProperty('--accent-primary-muted', `${avgR}, ${avgG}, ${avgB}, 0.15`);
-  }, [enabled]);
+  }, [enabled, saveOriginalValues]);
 
   useEffect(() => {
     if (enabled) {
       intervalRef.current = setInterval(extractColor, 2000); // Sync every 2 seconds
     } else {
-      // Revert to default
-      document.documentElement.style.setProperty('--accent-primary', '255, 255, 255');
-      document.documentElement.style.setProperty('--accent-primary-muted', '255, 255, 255, 0.15');
-      if (intervalRef.current) clearInterval(intervalRef.current);
+      restoreOriginalValues();
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
     }
 
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
     };
-  }, [enabled, extractColor]);
+  }, [enabled, extractColor, restoreOriginalValues]);
 };
