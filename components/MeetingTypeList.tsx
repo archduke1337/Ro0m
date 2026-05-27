@@ -15,6 +15,13 @@ import { Input } from './ui/input';
 import { getCallType, getMeetingLink } from '@/lib/meeting-utils';
 import { HomeCardSkeleton } from './Skeleton';
 
+const generateId = () => {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+  return `${Date.now()}-${Math.random().toString(36).substring(2, 11)}`;
+};
+
 const initialValues = {
   dateTime: new Date(),
   description: '',
@@ -73,7 +80,7 @@ const MeetingTypeList = () => {
     setIsCreating(true);
 
     try {
-      const id = crypto.randomUUID();
+      const id = generateId();
       const call = client.call(getCallType(), id);
       if (!call) throw new Error('Failed to create meeting');
 

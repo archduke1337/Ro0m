@@ -37,7 +37,7 @@ const MobileNav = () => {
             <SheetClose asChild>
               <section className="flex h-full flex-col gap-2 pt-12 text-fg-primary">
                 {sidebarLinks.map((item) => {
-                  const isActive = pathname === item.route || pathname.startsWith(`${item.route}/`);
+                  const isActive = pathname === item.route || (item.route !== '/' && pathname.startsWith(`${item.route}/`));
 
                   return (
                     <SheetClose asChild key={item.route}>

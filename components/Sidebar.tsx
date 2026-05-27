@@ -13,7 +13,7 @@ const Sidebar = () => {
     <section className="sticky left-0 top-0 flex h-screen w-fit flex-col justify-between border-r border-border-subtle bg-bg-primary p-6 pt-28 text-fg-primary max-sm:hidden lg:w-[264px]">
       <div className="flex flex-1 flex-col gap-2">
         {sidebarLinks.map((item) => {
-          const isActive = pathname === item.route || pathname.startsWith(`${item.route}/`);
+          const isActive = pathname === item.route || (item.route !== '/' && pathname.startsWith(`${item.route}/`));
           
           return (
             <Link

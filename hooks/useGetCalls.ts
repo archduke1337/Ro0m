@@ -70,5 +70,5 @@ export const useGetCalls = () => {
       .sort((a, b) => getTimestamp(a.state.startsAt) - getTimestamp(b.state.startsAt));
   }, [calls, now]);
 
-  return { endedCalls, upcomingCalls, callRecordings: calls, isLoading };
+  return { endedCalls, upcomingCalls, calls, isLoading };
 };

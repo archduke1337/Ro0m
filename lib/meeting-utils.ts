@@ -4,8 +4,15 @@ export const getMeetingLink = (id: string) => {
   }
 
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
-  if (baseUrl && !baseUrl.includes('localhost')) {
-    return `${baseUrl}/meeting/${id}`;
+  if (baseUrl) {
+    try {
+      const parsed = new URL(baseUrl);
+      if (parsed.hostname !== 'localhost' && parsed.hostname !== '127.0.0.1') {
+        return `${baseUrl.replace(/\/$/, '')}/meeting/${id}`;
+      }
+    } catch {
+      // Invalid URL, fall through to window.location.origin
+    }
   }
 
   return `${window.location.origin}/meeting/${id}`;

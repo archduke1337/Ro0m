@@ -14,7 +14,7 @@ type Meeting = Call | CallRecording;
 
 const CallList = ({ type }: { type: "ended" | "upcoming" | "recordings" }) => {
   const router = useRouter();
-  const { endedCalls, upcomingCalls, callRecordings, isLoading } = useGetCalls();
+  const { endedCalls, upcomingCalls, calls: callRecordings, isLoading } = useGetCalls();
   const [recordings, setRecordings] = useState<CallRecording[]>([]);
   const { toast } = useToast();
 
@@ -30,7 +30,7 @@ const CallList = ({ type }: { type: "ended" | "upcoming" | "recordings" }) => {
           callRecordings.map((meeting) =>
             meeting.queryRecordings().catch((error) => {
               console.error("Error fetching recording:", error);
-              return { recordings: [] } as any;
+              return { recordings: [] } as { recordings: CallRecording[] };
             }),
           ),
         );

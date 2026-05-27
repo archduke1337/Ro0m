@@ -5,6 +5,13 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { useSounds } from '@/hooks/useSounds';
 
+const generateId = () => {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+  return `${Date.now()}-${Math.random().toString(36).substring(2, 11)}`;
+};
+
 interface Reaction {
   id: string;
   emoji: string;
@@ -26,7 +33,7 @@ const MeetingReactions = () => {
   const { playSound } = useSounds();
 
   const addReaction = useCallback((emoji: string) => {
-    const id = crypto.randomUUID();
+    const id = generateId();
     const x = Math.random() * 60 - 30; // Random horizontal offset
     
     setReactions((prev) => [...prev, { id, emoji, x }]);

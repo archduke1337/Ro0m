@@ -183,27 +183,19 @@ const CommandPalette = () => {
     account: filteredCommands.filter((c) => c.category === 'account'),
   };
 
-  // Open command palette with ⌘K or Ctrl+K
+  // Unified keyboard handler for open/close and palette navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Toggle palette
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
         setOpen((prev) => !prev);
+        return;
       }
-    };
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+      // Only handle navigation keys when palette is open
+      if (!open) return;
 
-  // Handle navigation within the palette
-  useEffect(() => {
-    if (!open) {
-      setSelectedIndex(0);
-      return;
-    }
-
-    const handleKeyDown = (e: KeyboardEvent) => {
       switch (e.key) {
         case 'ArrowDown':
           e.preventDefault();
@@ -228,9 +220,18 @@ const CommandPalette = () => {
           break;
       }
     };
+    const handleOpen = () => setOpen((prev) => !prev);
 
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('open-command-palette', handleOpen);
+
+    // Reset selection when closed
+    if (!open) setSelectedIndex(0);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('open-command-palette', handleOpen);
+    };
   }, [open, filteredCommands, selectedIndex]);
 
   // Reset selection when search changes

@@ -224,6 +224,15 @@ const MeetingSetup = ({
               await requestDevicePermission();
             }
 
+            // For personal room, create the call first instead of failing on join
+            if (allowCreateOnJoin) {
+              await call.getOrCreate({
+                data: {
+                  starts_at: new Date().toISOString(),
+                },
+              });
+            }
+
             await call.join();
             const joinedCapabilityNames = call.state.ownCapabilities?.map(String);
 
@@ -248,40 +257,40 @@ const MeetingSetup = ({
           } catch (error) {
             console.error('Failed to join meeting:', error);
 
-            if (allowCreateOnJoin && isCallNotFoundError(error)) {
-              try {
-                await call.getOrCreate({
-                  data: {
-                    starts_at: new Date().toISOString(),
-                  },
-                });
-
-                await call.join();
-
-                await applyDevicePreference(isMicCamToggled);
-
-                setIsSetupComplete(true);
-                return;
-              } catch (createError) {
-                console.error('Failed to auto-create personal room:', createError);
-
-                const capabilityNamesForCreateError = call.state.ownCapabilities?.map(String) || ownCapabilityNames;
-                const createMessage =
-                  createError instanceof Error && createError.message
-                    ? getReadableDeviceError(createError)
-                    : 'Unable to create and join personal room. Please try again.';
-
-                setJoinError(
-                  appendCapabilityDiagnostic(
-                    createMessage,
-                    capabilityNamesForCreateError,
-                  ),
-                );
-                return;
-              }
-            }
-
             if (isCallNotFoundError(error)) {
+              if (allowCreateOnJoin) {
+                try {
+                  await call.getOrCreate({
+                    data: {
+                      starts_at: new Date().toISOString(),
+                    },
+                  });
+
+                  await call.join();
+
+                  await applyDevicePreference(isMicCamToggled);
+
+                  setIsSetupComplete(true);
+                  return;
+                } catch (createError) {
+                  console.error('Failed to auto-create personal room:', createError);
+
+                  const capabilityNamesForCreateError = call.state.ownCapabilities?.map(String) || ownCapabilityNames;
+                  const createMessage =
+                    createError instanceof Error && createError.message
+                      ? getReadableDeviceError(createError)
+                      : 'Unable to create and join personal room. Please try again.';
+
+                  setJoinError(
+                    appendCapabilityDiagnostic(
+                      createMessage,
+                      capabilityNamesForCreateError,
+                    ),
+                  );
+                  return;
+                }
+              }
+
               setJoinError('This meeting does not exist yet. Ask the host to start it first.');
               return;
             }

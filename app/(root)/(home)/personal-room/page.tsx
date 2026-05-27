@@ -38,18 +38,27 @@ const PersonalRoom = () => {
   
   const copyToClipboard = (text: string) => {
     if (!text) return;
+
+    const copyWithFallback = () => {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        toast({ title: "Copied", description: "Meeting invitation copied to clipboard" });
+      } catch {
+        toast({ title: "Error", description: "Failed to copy invitation", variant: "destructive" });
+      }
+      document.body.removeChild(textarea);
+    };
+
     navigator.clipboard.writeText(text).then(() => {
-      toast({
-        title: "Copied",
-        description: "Meeting invitation copied to clipboard",
-      });
-    }).catch((err) => {
-      console.error("Copy failed:", err);
-      toast({
-        title: "Error",
-        description: "Failed to copy invitation",
-        variant: "destructive",
-      });
+      toast({ title: "Copied", description: "Meeting invitation copied to clipboard" });
+    }).catch(() => {
+      copyWithFallback();
     });
   };
 

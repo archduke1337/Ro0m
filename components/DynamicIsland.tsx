@@ -67,14 +67,13 @@ const DynamicIsland = () => {
         animate={{
           width: active ? 320 : 120,
           height: active ? 48 : 36,
-          borderRadius: 24,
         }}
         transition={{
           type: 'spring',
           stiffness: 400,
           damping: 30,
         }}
-        className="bg-black/90 backdrop-blur-2xl border border-white/10 shadow-swift-2xl flex items-center justify-center overflow-hidden"
+        className="bg-black/90 backdrop-blur-2xl border border-white/10 shadow-swift-2xl flex items-center justify-center overflow-hidden rounded-swift-2xl"
       >
         <AnimatePresence mode="wait">
           {!active ? (

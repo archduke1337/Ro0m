@@ -31,10 +31,6 @@ import { useSounds } from '@/hooks/useSounds';
 import { usePaletteSync } from '@/hooks/usePaletteSync';
 
 type CallLayoutType = 'grid' | 'speaker-left' | 'speaker-right';
-type HandControlCall = {
-  raiseHand?: () => Promise<void>;
-  lowerHand?: () => Promise<void>;
-};
 type ParticipantWithHandState = {
   isHandRaised?: boolean;
 };
@@ -117,18 +113,20 @@ const MeetingRoom = () => {
   }, [call, localParticipant?.userId, playSound]);
 
   const toggleHand = useCallback(async () => {
-    const handCall = call as (typeof call & HandControlCall) | undefined;
-    if (!handCall?.raiseHand || !handCall?.lowerHand) return;
+    if (!call) return;
+    const raiseHand = (call as any).raiseHand;
+    const lowerHand = (call as any).lowerHand;
+    if (typeof raiseHand !== 'function' || typeof lowerHand !== 'function') return;
 
     try {
       if (isHandRaised) {
-        await handCall.lowerHand();
+        await lowerHand.call(call);
         playSound('click');
         window.dispatchEvent(new CustomEvent('show-hud', { 
           detail: { label: 'Hand Lowered', icon: Hand, active: false } 
         }));
       } else {
-        await handCall.raiseHand();
+        await raiseHand.call(call);
         playSound('hand');
         window.dispatchEvent(new CustomEvent('show-hud', { 
           detail: { label: 'Hand Raised', icon: Hand, active: true } 
