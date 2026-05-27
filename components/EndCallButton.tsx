@@ -1,15 +1,13 @@
 'use client';
 
 import { useCall, useCallStateHooks } from '@stream-io/video-react-sdk';
-
-import { Button } from './ui/button';
+import { PhoneOff } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 const EndCallButton = () => {
   const call = useCall();
   const router = useRouter();
 
-  // https://getstream.io/video/docs/react/guides/call-and-participant-state/#participant-state-3
   const { useLocalParticipant } = useCallStateHooks();
   const localParticipant = useLocalParticipant();
 
@@ -28,12 +26,15 @@ const EndCallButton = () => {
   };
 
   return (
-    <Button 
-      onClick={endCall} 
-      className="rounded-swift bg-system-error px-4 py-2.5 text-sm font-medium text-fg-primary hover:opacity-90 transition-opacity"
+    <button
+      type="button"
+      onClick={endCall}
+      className="flex size-11 items-center justify-center rounded-full border border-transparent bg-system-error hover:bg-red-500 transition-colors text-white ml-1"
+      title="End Call"
+      aria-label="End call"
     >
-      End Call
-    </Button>
+      <PhoneOff size={18} />
+    </button>
   );
 };
 

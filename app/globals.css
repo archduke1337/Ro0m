@@ -145,11 +145,33 @@
   color: #000000;
 }
 
+/* ======== Stream SDK CSS Variable Overrides - Dark Theme ======== */
+.str-video {
+  --str-video__button-primary-base: rgb(var(--bg-tertiary));
+  --str-video__button-primary-hover: rgb(var(--accent-muted) / 0.15);
+  --str-video__button-primary-active: rgb(var(--fg-primary));
+  --str-video__button-primary-pressed: rgb(var(--fg-primary) / 0.8);
+  --str-video__button-secondary-base: transparent;
+  --str-video__button-secondary-hover: rgb(var(--accent-muted) / 0.08);
+  --str-video__button-tertiary-base: #dc2626;
+  --str-video__button-tertiary-hover: #ef4444;
+  --str-video__border-radius-circle: 999px;
+  --str-video__border-radius-sm: 12px;
+  --str-video__border-radius-xs: 8px;
+  --str-video__border-radius-md: 18px;
+  --str-video__border-radius-lg: 24px;
+  --str-video__background-color7: rgb(var(--fg-muted));
+  --str-video__icon-color: rgb(var(--fg-primary));
+  --str-video__icon-hover: rgb(var(--bg-primary));
+  --str-video__text-color-primary: rgb(var(--fg-primary));
+  --str-video__text-color-secondary: rgb(var(--fg-secondary));
+}
+
 /* ======== Stream SDK Overrides - Minimal Theme ======== */
 .str-video__call-stats {
   max-width: 500px;
   position: relative;
-  background: #1c1c1e;
+  background: rgb(var(--bg-elevated));
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 12px;
 }
@@ -159,43 +181,58 @@
 }
 
 .str-video__participant-details {
-  color: white;
+  color: rgb(var(--fg-primary));
 }
 
 .str-video__menu-container {
-  color: white;
-  background: #1c1c1e;
+  color: rgb(var(--fg-primary));
+  background: rgb(var(--bg-elevated));
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 12px;
 }
 
 .str-video__notification {
-  color: white;
-  background: #1c1c1e;
+  color: rgb(var(--fg-primary));
+  background: rgb(var(--bg-elevated));
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 12px;
 }
 
 .str-video__participant-list {
-  background-color: #1c1c1e;
+  background-color: rgb(var(--bg-elevated));
   padding: 16px;
   border-radius: 12px;
-  color: white;
+  color: rgb(var(--fg-primary));
   height: 100%;
   border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.str-video__call-controls {
+  gap: 6px;
 }
 
 .str-video__call-controls__button {
   height: 44px;
   width: 44px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: var(--str-video__border-radius-circle);
+  background: rgb(var(--bg-tertiary));
+  border: 1px solid rgba(255, 255, 255, 0.08);
   transition: all 0.2s ease;
 }
 
 .str-video__call-controls__button:hover {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgb(var(--accent-muted) / 0.15);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.str-video__call-controls__button--variant-danger {
+  background: #dc2626;
+  border-color: #dc2626;
+}
+
+.str-video__call-controls__button--variant-danger:hover {
+  background: #ef4444;
+  border-color: #ef4444;
 }
 
 /* ======== Clerk Overrides - Minimal Theme ======== */

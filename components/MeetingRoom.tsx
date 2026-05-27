@@ -289,7 +289,7 @@ const MeetingRoom = () => {
       </div>
       
       {/* Video layout and call controls */}
-      <div className="fixed bottom-0 flex w-full flex-wrap items-center justify-center gap-3 pb-6 px-4">
+      <div className="fixed bottom-0 flex w-full items-center justify-center gap-1.5 pb-5 px-4 sm:gap-2">
         <CallControls onLeave={() => router.push(`/`)} />
 
         {/* Reactions */}
@@ -300,10 +300,10 @@ const MeetingRoom = () => {
           type="button"
           onClick={toggleHand}
           className={cn(
-            'cursor-pointer rounded-swift p-3 transition-all duration-200 border',
+            'flex size-11 items-center justify-center rounded-full border transition-all duration-200',
             isHandRaised 
               ? 'bg-system-warning border-system-warning text-black shadow-[0_0_15px_rgba(255,214,10,0.3)]' 
-              : 'bg-accent-muted border-border-subtle hover:bg-accent-hover text-fg-primary'
+              : 'bg-bg-tertiary border-white/[0.08] hover:bg-accent-muted text-fg-primary'
           )}
           title={isHandRaised ? 'Lower Hand' : 'Raise Hand'}
           aria-label={isHandRaised ? 'Lower hand' : 'Raise hand'}
@@ -318,7 +318,7 @@ const MeetingRoom = () => {
         <DropdownMenu>
           <div className="flex items-center">
             <DropdownMenuTrigger
-              className="cursor-pointer rounded-swift bg-accent-muted border border-border-subtle p-3 hover:bg-accent-hover transition-colors"
+              className="flex size-11 cursor-pointer items-center justify-center rounded-full border bg-bg-tertiary border-white/[0.08] hover:bg-accent-muted transition-colors"
               aria-label="Change call layout"
               title="Change call layout"
             >
@@ -350,10 +350,10 @@ const MeetingRoom = () => {
             playSound('ping');
           }}
           className={cn(
-            'cursor-pointer rounded-swift border p-3 transition-colors',
+            'flex size-11 items-center justify-center rounded-full border transition-colors',
             showStats 
               ? 'bg-fg-primary text-bg-primary border-fg-primary' 
-              : 'bg-accent-muted border-border-subtle hover:bg-accent-hover text-fg-primary'
+              : 'bg-bg-tertiary border-white/[0.08] hover:bg-accent-muted text-fg-primary'
           )}
           title="System Stats (I)"
           aria-label={showStats ? 'Hide system stats' : 'Show system stats'}
@@ -366,10 +366,10 @@ const MeetingRoom = () => {
           type="button"
           onClick={() => setShowParticipants((prev) => !prev)}
           className={cn(
-            'cursor-pointer rounded-swift border p-3 transition-colors',
+            'flex size-11 items-center justify-center rounded-full border transition-colors',
             showParticipants 
               ? 'bg-fg-primary text-bg-primary border-fg-primary' 
-              : 'bg-accent-muted border-border-subtle hover:bg-accent-hover text-fg-primary'
+              : 'bg-bg-tertiary border-white/[0.08] hover:bg-accent-muted text-fg-primary'
           )}
           aria-label={showParticipants ? 'Hide participants' : 'Show participants'}
           aria-pressed={showParticipants}

@@ -132,9 +132,9 @@ const MeetingReactions = () => {
           whileTap={{ scale: 0.95 }}
           onClick={() => setIsOpen(!isOpen)}
           className={cn(
-            'size-11 flex items-center justify-center rounded-swift transition-colors',
-            'bg-accent-muted border border-border-subtle',
-            isOpen ? 'bg-fg-primary text-bg-primary' : 'hover:bg-accent-hover'
+            'size-11 flex items-center justify-center rounded-full border transition-colors',
+            'bg-bg-tertiary border-white/[0.08]',
+            isOpen ? 'bg-fg-primary text-bg-primary border-fg-primary' : 'hover:bg-accent-muted'
           )}
           aria-label="Open reactions"
           aria-expanded={isOpen}
