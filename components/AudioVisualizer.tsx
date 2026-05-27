@@ -12,9 +12,35 @@ const AudioVisualizer = () => {
   const analyserRef = useRef<AnalyserNode>();
   const sourceRef = useRef<MediaStreamAudioSourceNode>();
 
+  // Create AudioContext once, resume on user interaction
+  useEffect(() => {
+    if (!audioContextRef.current) {
+      audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+    }
+    const ctx = audioContextRef.current;
+    if (ctx.state === 'suspended') {
+      const resumeOnInteraction = () => {
+        ctx.resume();
+        document.removeEventListener('click', resumeOnInteraction);
+        document.removeEventListener('keydown', resumeOnInteraction);
+      };
+      document.addEventListener('click', resumeOnInteraction);
+      document.addEventListener('keydown', resumeOnInteraction);
+      return () => {
+        document.removeEventListener('click', resumeOnInteraction);
+        document.removeEventListener('keydown', resumeOnInteraction);
+      };
+    }
+  }, []);
+
   useEffect(() => {
     if (!mediaStream || isMute) {
       if (animationRef.current) cancelAnimationFrame(animationRef.current);
+      // Disconnect old source if it exists
+      if (sourceRef.current) {
+        sourceRef.current.disconnect();
+        sourceRef.current = undefined;
+      }
       // Draw a flat line if muted
       const canvas = canvasRef.current;
       const ctx = canvas?.getContext('2d');
@@ -29,14 +55,21 @@ const AudioVisualizer = () => {
       return;
     }
 
-    if (!audioContextRef.current) {
-      audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
-    }
     const audioContext = audioContextRef.current;
+    if (!audioContext) return;
+
+    // Disconnect previous source before creating new one
+    if (sourceRef.current) {
+      sourceRef.current.disconnect();
+    }
+    if (analyserRef.current) {
+      analyserRef.current.disconnect();
+    }
+
     const analyser = audioContext.createAnalyser();
+    analyser.fftSize = 256;
     const source = audioContext.createMediaStreamSource(mediaStream);
     source.connect(analyser);
-    analyser.fftSize = 256;
     analyserRef.current = analyser;
     sourceRef.current = source;
 
@@ -93,6 +126,7 @@ const AudioVisualizer = () => {
     return () => {
       if (animationRef.current) cancelAnimationFrame(animationRef.current);
       source.disconnect();
+      analyser.disconnect();
     };
   }, [mediaStream, isMute]);
 
