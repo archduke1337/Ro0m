@@ -9,10 +9,7 @@ const EndCallButton = () => {
   const call = useCall();
   const router = useRouter();
 
-  if (!call)
-    throw new Error(
-      'useStreamCall must be used within a StreamCall component.',
-    );
+  if (!call) return null;
 
   // https://getstream.io/video/docs/react/guides/call-and-participant-state/#participant-state-3
   const { useLocalParticipant } = useCallStateHooks();

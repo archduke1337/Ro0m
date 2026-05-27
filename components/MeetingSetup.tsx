@@ -93,8 +93,11 @@ const MeetingSetup = ({
   const call = useCall();
 
   if (!call) {
-    throw new Error(
-      'useStreamCall must be used within a StreamCall component.',
+    return (
+      <Alert
+        title="Meeting not available"
+        description="The call context is not available. Please return to the dashboard and try again."
+      />
     );
   }
 
