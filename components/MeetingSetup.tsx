@@ -137,27 +137,9 @@ const MeetingSetup = ({
     stream.getTracks().forEach((track) => track.stop());
   };
 
-  useEffect(() => {
-    let isCancelled = false;
-
-    const syncDevicePreference = async () => {
-      try {
-        setDeviceError(null);
-        await applyDevicePreference(isMicCamToggled);
-      } catch (error) {
-        if (isCancelled) return;
-
-        console.error('Failed to set device preference:', error);
-        setDeviceError(getReadableDeviceError(error));
-      }
-    };
-
-    syncDevicePreference();
-
-    return () => {
-      isCancelled = true;
-    };
-  }, [isMicCamToggled, applyDevicePreference]);
+  // Note: device preference is synced after call.join() in the click handler.
+  // Pre-join camera/mic toggling via call.camera/microphone is not supported
+  // before joining a call.
 
   if (callTimeNotArrived)
     return (

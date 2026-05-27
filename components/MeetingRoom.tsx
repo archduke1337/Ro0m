@@ -122,7 +122,10 @@ const MeetingRoom = () => {
     if (!call) return;
     const raiseHand = (call as any).raiseHand;
     const lowerHand = (call as any).lowerHand;
-    if (typeof raiseHand !== 'function' || typeof lowerHand !== 'function') return;
+    if (typeof raiseHand !== 'function' || typeof lowerHand !== 'function') {
+      console.warn('Hand raise/lower methods not available in this SDK version');
+      return;
+    }
 
     try {
       if (isHandRaised) {
@@ -229,6 +232,24 @@ const MeetingRoom = () => {
         return <SpeakerLayout participantsBarPosition="right" />;
     }
   };
+
+  if (callingState === CallingState.LEFT) {
+    return (
+      <div className="flex-center h-screen w-full bg-bg-primary text-fg-primary">
+        <div className="max-w-md text-center">
+          <h2 className="text-xl font-semibold mb-2">You left the meeting</h2>
+          <p className="text-fg-secondary mb-4">You have been disconnected from this call.</p>
+          <button
+            type="button"
+            onClick={() => router.push('/')}
+            className="rounded-swift bg-fg-primary px-6 py-2.5 text-sm font-medium text-bg-primary hover:opacity-90 transition-opacity"
+          >
+            Back to Home
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (callingState !== CallingState.JOINED) return <Loader />;
 
@@ -353,7 +374,7 @@ const MeetingRoom = () => {
           <Users size={18} />
         </button>
         
-        {!isPersonalRoom && <EndCallButton />}
+        <EndCallButton />
       </div>
     </section>
   );

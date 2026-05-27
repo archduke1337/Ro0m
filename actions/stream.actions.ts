@@ -1,25 +1,15 @@
-'use server';
-
-import { currentUser } from '@clerk/nextjs/server';
-import { StreamClient } from '@stream-io/node-sdk';
-
-const STREAM_API_KEY = process.env.NEXT_PUBLIC_STREAM_API_KEY || process.env.STREAM_API_KEY;
-const STREAM_API_SECRET =
-  process.env.STREAM_SECRET_KEY || process.env.STREAM_API_SECRET || process.env.STREAM_SECRET;
-
 export const tokenProvider = async () => {
-  const user = await currentUser();
+  const baseUrl = typeof window !== 'undefined'
+    ? window.location.origin
+    : (process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000');
 
-  if (!user) throw new Error('User is not authenticated');
-  if (!STREAM_API_KEY) throw new Error('Stream API key is missing');
-  if (!STREAM_API_SECRET) throw new Error('Stream API secret is missing');
+  const response = await fetch(`${baseUrl}/api/stream/token`);
 
-  const streamClient = new StreamClient(STREAM_API_KEY, STREAM_API_SECRET);
+  if (!response.ok) {
+    const errorBody = await response.json().catch(() => ({ error: 'Unknown error' }));
+    throw new Error(errorBody.error || 'Failed to fetch Stream token');
+  }
 
-  const expirationTime = Math.floor(Date.now() / 1000) + 3600;
-  const issuedAt = Math.floor(Date.now() / 1000) - 60;
-
-  const token = streamClient.createToken(user.id, expirationTime, issuedAt);
-
-  return token;
+  const data = await response.json();
+  return data.token as string;
 };
