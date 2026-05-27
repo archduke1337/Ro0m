@@ -39,8 +39,8 @@ const config = {
         // Accent colors (minimal use)
         accent: {
           DEFAULT: 'rgb(var(--fg-primary) / <alpha-value>)',
-          muted: 'rgb(var(--accent-muted))',
-          hover: 'rgb(var(--accent-hover))',
+          muted: 'rgb(var(--accent-muted) / <alpha-value>)',
+          hover: 'rgb(var(--accent-hover) / <alpha-value>)',
         },
         // Borders and separators
         border: {
@@ -130,6 +130,7 @@ const config = {
         'swift': '0 2px 8px rgba(0, 0, 0, 0.3)',
         'swift-lg': '0 8px 32px rgba(0, 0, 0, 0.4)',
         'swift-xl': '0 16px 48px rgba(0, 0, 0, 0.5)',
+        'swift-2xl': '0 24px 64px rgba(0, 0, 0, 0.6)',
         'inner-glow': 'inset 0 1px 0 rgba(255, 255, 255, 0.05)',
       },
       // Backdrop blur for glassmorphism
