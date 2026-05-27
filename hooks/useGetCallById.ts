@@ -11,7 +11,7 @@ export const useGetCallById = (id?: string | string[] | null) => {
   const preferredCallType = getCallType();
 
   useEffect(() => {
-    if (!client || !callId) {
+    if (!client || !callId || callId.trim() === '') {
       setCall(undefined);
       setIsCallLoading(false);
       return;
