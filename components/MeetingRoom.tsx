@@ -1,5 +1,5 @@
 'use client';
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import {
   CallControls,
   CallParticipantsList,
@@ -65,6 +65,12 @@ const MeetingRoom = () => {
   const { camera, isMute: isCameraMute } = useCameraState();
 
   const callingState = useCallCallingState();
+
+  // Refs for values used in promise callbacks to avoid stale closures
+  const isMuteRef = useRef(isMute);
+  const isCameraMuteRef = useRef(isCameraMute);
+  isMuteRef.current = isMute;
+  isCameraMuteRef.current = isCameraMute;
 
   // Handle participant join/leave sounds & Dynamic Island
   useEffect(() => {
@@ -148,12 +154,13 @@ const MeetingRoom = () => {
         case 'm':
           e.preventDefault();
           microphone.toggle().then(() => {
-            playSound(isMute ? 'click' : 'pop');
+            const muteState = isMuteRef.current;
+            playSound(muteState ? 'click' : 'pop');
             window.dispatchEvent(new CustomEvent('show-hud', { 
               detail: { 
-                label: isMute ? 'Microphone On' : 'Microphone Off', 
-                icon: isMute ? Mic : MicOff,
-                active: isMute
+                label: muteState ? 'Microphone On' : 'Microphone Off', 
+                icon: muteState ? Mic : MicOff,
+                active: muteState
               } 
             }));
           });
@@ -161,12 +168,13 @@ const MeetingRoom = () => {
         case 'v':
           e.preventDefault();
           camera.toggle().then(() => {
-            playSound(isCameraMute ? 'click' : 'pop');
+            const cameraMuteState = isCameraMuteRef.current;
+            playSound(cameraMuteState ? 'click' : 'pop');
             window.dispatchEvent(new CustomEvent('show-hud', { 
               detail: { 
-                label: isCameraMute ? 'Camera On' : 'Camera Off', 
-                icon: isCameraMute ? Video : VideoOff,
-                active: isCameraMute
+                label: cameraMuteState ? 'Camera On' : 'Camera Off', 
+                icon: cameraMuteState ? Video : VideoOff,
+                active: cameraMuteState
               } 
             }));
           });
@@ -211,8 +219,6 @@ const MeetingRoom = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [microphone, camera, isMute, isCameraMute, toggleHand, playSound, isPaletteSyncEnabled, isFocusModeEnabled]);
 
-  if (callingState !== CallingState.JOINED) return <Loader />;
-
   const CallLayout = () => {
     switch (layout) {
       case 'grid':
@@ -223,6 +229,8 @@ const MeetingRoom = () => {
         return <SpeakerLayout participantsBarPosition="right" />;
     }
   };
+
+  if (callingState !== CallingState.JOINED) return <Loader />;
 
   return (
     <section className={cn(
