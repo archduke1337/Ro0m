@@ -96,7 +96,6 @@ const MeetingSetup = ({
     return (
       <Alert
         title="Meeting not available"
-        description="The call context is not available. Please return to the dashboard and try again."
       />
     );
   }

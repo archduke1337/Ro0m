@@ -10,11 +10,7 @@ const protectedRoute = createRouteMatcher([
 ]);
 
 export default clerkMiddleware((auth, req) => {
-  if (protectedRoute(req)) {
-    auth().protect({
-      redirectUrl: req.url,
-    });
-  }
+  if (protectedRoute(req)) auth().protect();
 });
 
 export const config = {
