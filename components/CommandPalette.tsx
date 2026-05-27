@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { Dialog, DialogContent } from './ui/dialog';
@@ -52,7 +52,7 @@ const CommandPalette = () => {
     }
   }, [open, playSound]);
 
-  const commands: CommandItem[] = [
+  const commands: CommandItem[] = useMemo(() => [
     // Navigation
     {
       id: 'home',
@@ -168,7 +168,7 @@ const CommandPalette = () => {
       action: () => signOut({ redirectUrl: '/sign-in' }),
       category: 'account',
     },
-  ];
+  ], [navigate, setTheme, signOut]);
 
   // Filter commands based on search
   const filteredCommands = commands.filter((cmd) =>
