@@ -157,13 +157,13 @@ const MeetingRoom = () => {
         case 'm':
           e.preventDefault();
           microphone.toggle().then(() => {
-            const muteState = isMuteRef.current;
-            playSound(muteState ? 'click' : 'pop');
+            const isMuted = isMuteRef.current;
+            playSound(isMuted ? 'click' : 'pop');
             window.dispatchEvent(new CustomEvent('show-hud', { 
               detail: { 
-                label: muteState ? 'Microphone On' : 'Microphone Off', 
-                icon: muteState ? Mic : MicOff,
-                active: muteState
+                label: isMuted ? 'Microphone Off' : 'Microphone On', 
+                icon: isMuted ? MicOff : Mic,
+                active: !isMuted
               } 
             }));
           });
@@ -171,13 +171,13 @@ const MeetingRoom = () => {
         case 'v':
           e.preventDefault();
           camera.toggle().then(() => {
-            const cameraMuteState = isCameraMuteRef.current;
-            playSound(cameraMuteState ? 'click' : 'pop');
+            const isCameraMuted = isCameraMuteRef.current;
+            playSound(isCameraMuted ? 'click' : 'pop');
             window.dispatchEvent(new CustomEvent('show-hud', { 
               detail: { 
-                label: cameraMuteState ? 'Camera On' : 'Camera Off', 
-                icon: cameraMuteState ? Video : VideoOff,
-                active: cameraMuteState
+                label: isCameraMuted ? 'Camera Off' : 'Camera On', 
+                icon: isCameraMuted ? VideoOff : Video,
+                active: !isCameraMuted
               } 
             }));
           });

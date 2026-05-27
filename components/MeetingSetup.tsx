@@ -104,7 +104,6 @@ const MeetingSetup = ({
   const [isMicCamToggled, setIsMicCamToggled] = useState(false);
   const [isJoining, setIsJoining] = useState(false);
   const [joinError, setJoinError] = useState<string | null>(null);
-  const [deviceError, setDeviceError] = useState<string | null>(null);
 
   const applyDevicePreference = useCallback(
     async (disableDevices: boolean) => {
@@ -120,26 +119,9 @@ const MeetingSetup = ({
     [call],
   );
 
-  const requestDevicePermission = async () => {
-    if (
-      typeof navigator === 'undefined' ||
-      !navigator.mediaDevices ||
-      !navigator.mediaDevices.getUserMedia
-    ) {
-      return;
-    }
-
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: true,
-      video: true,
-    });
-
-    stream.getTracks().forEach((track) => track.stop());
-  };
-
   // Note: device preference is synced after call.join() in the click handler.
   // Pre-join camera/mic toggling via call.camera/microphone is not supported
-  // before joining a call.
+  // before joining a call. Stream SDK handles internal getUserMedia during join.
 
   if (callTimeNotArrived)
     return (
@@ -190,10 +172,6 @@ const MeetingSetup = ({
         <DeviceSettings />
       </div>
 
-      {deviceError && (
-        <p className="max-w-md text-center text-sm text-system-error">{deviceError}</p>
-      )}
-      
       <Button
         className="rounded-swift bg-fg-primary px-8 py-3 text-sm font-medium text-bg-primary hover:opacity-90 transition-opacity"
         disabled={isJoining}
@@ -204,10 +182,6 @@ const MeetingSetup = ({
           setJoinError(null);
 
           try {
-            if (!isMicCamToggled) {
-              await requestDevicePermission();
-            }
-
             // For personal room, create the call first instead of failing on join
             if (allowCreateOnJoin) {
               await call.getOrCreate({

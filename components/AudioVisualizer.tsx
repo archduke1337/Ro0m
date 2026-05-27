@@ -16,8 +16,11 @@ const AudioVisualizer = () => {
   useEffect(() => {
     if (!audioContextRef.current) {
       audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+    } else if (audioContextRef.current.state === 'closed') {
+      audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
     }
     const ctx = audioContextRef.current;
+    if (!ctx) return;
     if (ctx.state === 'suspended') {
       const resumeOnInteraction = () => {
         ctx.resume();
@@ -30,10 +33,12 @@ const AudioVisualizer = () => {
         document.removeEventListener('click', resumeOnInteraction);
         document.removeEventListener('keydown', resumeOnInteraction);
         ctx.close();
+        audioContextRef.current = null;
       };
     }
     return () => {
       ctx.close();
+      audioContextRef.current = null;
     };
   }, []);
 
@@ -60,7 +65,7 @@ const AudioVisualizer = () => {
     }
 
     const audioContext = audioContextRef.current;
-    if (!audioContext) return;
+    if (!audioContext || audioContext.state === 'closed') return;
 
     // Disconnect previous source before creating new one
     if (sourceRef.current) {
