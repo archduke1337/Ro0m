@@ -3,24 +3,31 @@
 import { useEffect, useRef } from 'react';
 import { useCallStateHooks } from '@stream-io/video-react-sdk';
 
+// Module-level singleton AudioContext to persist across remounts
+let sharedAudioContext: AudioContext | null = null;
+
+const getOrCreateAudioContext = (): AudioContext | null => {
+  if (typeof window === 'undefined') return null;
+
+  if (!sharedAudioContext || sharedAudioContext.state === 'closed') {
+    sharedAudioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+  }
+  return sharedAudioContext;
+};
+
 const AudioVisualizer = () => {
   const { useMicrophoneState } = useCallStateHooks();
   const { mediaStream, isMute } = useMicrophoneState();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationRef = useRef<number>();
-  const audioContextRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode>();
   const sourceRef = useRef<MediaStreamAudioSourceNode>();
 
-  // Create AudioContext once, resume on user interaction
+  // Resume AudioContext on user interaction (browser autoplay policy)
   useEffect(() => {
-    if (!audioContextRef.current) {
-      audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
-    } else if (audioContextRef.current.state === 'closed') {
-      audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
-    }
-    const ctx = audioContextRef.current;
+    const ctx = getOrCreateAudioContext();
     if (!ctx) return;
+
     if (ctx.state === 'suspended') {
       const resumeOnInteraction = () => {
         ctx.resume();
@@ -32,14 +39,8 @@ const AudioVisualizer = () => {
       return () => {
         document.removeEventListener('click', resumeOnInteraction);
         document.removeEventListener('keydown', resumeOnInteraction);
-        ctx.close();
-        audioContextRef.current = null;
       };
     }
-    return () => {
-      ctx.close();
-      audioContextRef.current = null;
-    };
   }, []);
 
   useEffect(() => {
@@ -64,7 +65,7 @@ const AudioVisualizer = () => {
       return;
     }
 
-    const audioContext = audioContextRef.current;
+    const audioContext = getOrCreateAudioContext();
     if (!audioContext || audioContext.state === 'closed') return;
 
     // Disconnect previous source before creating new one
@@ -138,6 +139,18 @@ const AudioVisualizer = () => {
       analyser.disconnect();
     };
   }, [mediaStream, isMute]);
+
+  // Only close AudioContext on page unload, not on component unmount
+  useEffect(() => {
+    const handleBeforeUnload = () => {
+      if (sharedAudioContext && sharedAudioContext.state !== 'closed') {
+        sharedAudioContext.close();
+        sharedAudioContext = null;
+      }
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, []);
 
   return (
     <canvas 

@@ -46,6 +46,12 @@ const MeetingRoom = () => {
   const [isPaletteSyncEnabled, setIsPaletteSyncEnabled] = useState(false);
   const [isFocusModeEnabled, setIsFocusModeEnabled] = useState(false);
   
+  // Refs for values used in keyboard handlers to avoid stale closures
+  const isPaletteSyncEnabledRef = useRef(isPaletteSyncEnabled);
+  const isFocusModeEnabledRef = useRef(isFocusModeEnabled);
+  isPaletteSyncEnabledRef.current = isPaletteSyncEnabled;
+  isFocusModeEnabledRef.current = isFocusModeEnabled;
+  
   const { 
     useCallCallingState, 
     useLocalParticipant,
@@ -157,13 +163,14 @@ const MeetingRoom = () => {
         case 'm':
           e.preventDefault();
           microphone.toggle().then(() => {
-            const isMuted = isMuteRef.current;
-            playSound(isMuted ? 'click' : 'pop');
+            // Toggle just ran, so invert the current ref value to get the new state
+            const isNowMuted = !isMuteRef.current;
+            playSound(isNowMuted ? 'click' : 'pop');
             window.dispatchEvent(new CustomEvent('show-hud', { 
               detail: { 
-                label: isMuted ? 'Microphone Off' : 'Microphone On', 
-                icon: isMuted ? MicOff : Mic,
-                active: !isMuted
+                label: isNowMuted ? 'Microphone Off' : 'Microphone On', 
+                icon: isNowMuted ? MicOff : Mic,
+                active: !isNowMuted
               } 
             }));
           });
@@ -171,13 +178,14 @@ const MeetingRoom = () => {
         case 'v':
           e.preventDefault();
           camera.toggle().then(() => {
-            const isCameraMuted = isCameraMuteRef.current;
-            playSound(isCameraMuted ? 'click' : 'pop');
+            // Toggle just ran, so invert the current ref value to get the new state
+            const isNowCameraMuted = !isCameraMuteRef.current;
+            playSound(isNowCameraMuted ? 'click' : 'pop');
             window.dispatchEvent(new CustomEvent('show-hud', { 
               detail: { 
-                label: isCameraMuted ? 'Camera Off' : 'Camera On', 
-                icon: isCameraMuted ? VideoOff : Video,
-                active: !isCameraMuted
+                label: isNowCameraMuted ? 'Camera Off' : 'Camera On', 
+                icon: isNowCameraMuted ? VideoOff : Video,
+                active: !isNowCameraMuted
               } 
             }));
           });
@@ -193,34 +201,40 @@ const MeetingRoom = () => {
           break;
         case 'p':
           e.preventDefault();
-          setIsPaletteSyncEnabled(prev => !prev);
-          playSound('click');
-          window.dispatchEvent(new CustomEvent('dynamic-island', {
-            detail: { 
-              label: isPaletteSyncEnabled ? 'Palette Sync Off' : 'Palette Sync On', 
-              icon: Palette,
-              type: 'info'
-            }
-          }));
+          setIsPaletteSyncEnabled(prev => {
+            const next = !prev;
+            playSound('click');
+            window.dispatchEvent(new CustomEvent('dynamic-island', {
+              detail: { 
+                label: next ? 'Palette Sync On' : 'Palette Sync Off', 
+                icon: Palette,
+                type: 'info'
+              }
+            }));
+            return next;
+          });
           break;
         case 'f':
           e.preventDefault();
-          setIsFocusModeEnabled(prev => !prev);
-          playSound('click');
-          window.dispatchEvent(new CustomEvent('dynamic-island', {
-            detail: { 
-              label: isFocusModeEnabled ? 'Focus Mode Off' : 'Focus Mode On', 
-              icon: Focus,
-              type: 'info'
-            }
-          }));
+          setIsFocusModeEnabled(prev => {
+            const next = !prev;
+            playSound('click');
+            window.dispatchEvent(new CustomEvent('dynamic-island', {
+              detail: { 
+                label: next ? 'Focus Mode On' : 'Focus Mode Off', 
+                icon: Focus,
+                type: 'info'
+              }
+            }));
+            return next;
+          });
           break;
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [microphone, camera, isMute, isCameraMute, toggleHand, playSound, isPaletteSyncEnabled, isFocusModeEnabled]);
+  }, [microphone, camera, isMute, isCameraMute, toggleHand, playSound]);
 
   if (callingState === CallingState.LEFT) {
     return (

@@ -31,16 +31,13 @@ const StreamVideoProvider = ({ children }: { children: ReactNode }) => {
       return;
     }
 
-    let mounted = true;
-    let client: StreamVideoClient | undefined;
-
-    // Disconnect previous client if it hasn't been disconnected yet
+    // If client already exists for this user, don't re-create
     if (prevClientRef.current) {
-      prevClientRef.current.disconnectUser().catch(() => {});
-      prevClientRef.current = undefined;
+      return;
     }
 
-    setVideoClient(undefined);
+    let mounted = true;
+    let client: StreamVideoClient | undefined;
 
     const initClient = async () => {
       if (!mounted) return;
@@ -79,13 +76,25 @@ const StreamVideoProvider = ({ children }: { children: ReactNode }) => {
     return () => {
       mounted = false;
 
-      if (client) {
+      if (client && client !== prevClientRef.current) {
         client.disconnectUser().catch((error) => {
           console.error('Failed to disconnect Stream user:', error);
         });
       }
     };
-  }, [isLoaded, user?.id, user?.username, user?.imageUrl]);
+  // Only depend on user.id - username/imageUrl changes should not re-create client
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLoaded, user?.id]);
+
+  // Cleanup on unmount only
+  useEffect(() => {
+    return () => {
+      if (prevClientRef.current) {
+        prevClientRef.current.disconnectUser().catch(() => {});
+        prevClientRef.current = undefined;
+      }
+    };
+  }, []);
 
   if (!isLoaded) return <Loader />;
 

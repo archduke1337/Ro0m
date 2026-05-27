@@ -102,7 +102,7 @@
   box-sizing: border-box;
 }
 
-/* Custom scrollbar - minimal */
+/* Custom scrollbar - minimal, theme-aware */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -112,19 +112,33 @@
   background: transparent;
 }
 
-::-webkit-scrollbar-thumb {
+.dark ::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.1);
   border-radius: 3px;
 }
 
-::-webkit-scrollbar-thumb:hover {
+.dark ::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.2);
 }
 
-/* Selection styling */
-::selection {
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.25);
+}
+
+/* Selection styling - theme-aware */
+.dark ::selection {
   background: rgba(255, 255, 255, 0.2);
   color: #ffffff;
+}
+
+::selection {
+  background: rgba(0, 0, 0, 0.15);
+  color: #000000;
 }
 
 /* ======== Stream SDK Overrides - Minimal Theme ======== */
@@ -286,10 +300,10 @@
   }
 }
 
-/* Active Speaker Highlighting */
+/* Active Speaker Highlighting - fixed to prevent video flickering */
 .str-video__participant-view--speaking {
   position: relative;
-  transition: all 0.3s ease;
+  transition: box-shadow 0.3s ease;
 }
 
 .str-video__participant-view--speaking::after {
@@ -304,19 +318,17 @@
   z-index: 10;
 }
 
-/* Cinematic Focus Mode */
+/* Cinematic Focus Mode - fixed to prevent video flickering */
 .focus-mode-active
   .str-video__participant-view:not(.str-video__participant-view--speaking) {
   opacity: 0.4;
   filter: grayscale(0.5) blur(2px);
-  scale: 0.98;
-  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .focus-mode-active .str-video__participant-view--speaking {
-  scale: 1.02;
   z-index: 20;
-  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .portrait-blur {
@@ -328,11 +340,9 @@
   0%,
   100% {
     opacity: 0.4;
-    transform: scale(1);
   }
   50% {
     opacity: 1;
-    transform: scale(1.005);
   }
 }
 

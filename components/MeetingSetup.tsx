@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   DeviceSettings,
   VideoPreview,
@@ -80,7 +80,7 @@ const MeetingSetup = ({
   setIsSetupComplete: (value: boolean) => void;
   allowCreateOnJoin?: boolean;
 }) => {
-  // https://getstream.io/video/docs/react/guides/call-and-participant-state/#call-state
+  // Hooks must be called unconditionally - before any early returns
   const { useCallEndedAt, useCallStartsAt, useOwnCapabilities } = useCallStateHooks();
   const callStartsAt = useCallStartsAt();
   const callEndedAt = useCallEndedAt();
@@ -92,6 +92,20 @@ const MeetingSetup = ({
 
   const call = useCall();
 
+  const [isMicCamToggled, setIsMicCamToggled] = useState(false);
+  const [isJoining, setIsJoining] = useState(false);
+  const [joinError, setJoinError] = useState<string | null>(null);
+
+  const disableDevices = useCallback(
+    async () => {
+      if (!call) return;
+      await call.camera.disable();
+      await call.microphone.disable();
+    },
+    [call],
+  );
+
+  // Early returns AFTER all hooks
   if (!call) {
     return (
       <Alert
@@ -99,29 +113,6 @@ const MeetingSetup = ({
       />
     );
   }
-
-  // https://getstream.io/video/docs/react/ui-cookbook/replacing-call-controls/
-  const [isMicCamToggled, setIsMicCamToggled] = useState(false);
-  const [isJoining, setIsJoining] = useState(false);
-  const [joinError, setJoinError] = useState<string | null>(null);
-
-  const applyDevicePreference = useCallback(
-    async (disableDevices: boolean) => {
-      if (disableDevices) {
-        await call.camera.disable();
-        await call.microphone.disable();
-        return;
-      }
-
-      await call.camera.enable();
-      await call.microphone.enable();
-    },
-    [call],
-  );
-
-  // Note: device preference is synced after call.join() in the click handler.
-  // Pre-join camera/mic toggling via call.camera/microphone is not supported
-  // before joining a call. Stream SDK handles internal getUserMedia during join.
 
   if (callTimeNotArrived)
     return (
@@ -194,8 +185,12 @@ const MeetingSetup = ({
             await call.join();
             const joinedCapabilityNames = call.state.ownCapabilities?.map(String);
 
+            // Only disable devices if user opted to join with mic/camera off.
+            // The SDK handles enabling devices automatically during join.
             try {
-              await applyDevicePreference(isMicCamToggled);
+              if (isMicCamToggled) {
+                await disableDevices();
+              }
             } catch (error) {
               console.error('Failed to publish local media after join:', error);
 
@@ -226,7 +221,9 @@ const MeetingSetup = ({
 
                   await call.join();
 
-                  await applyDevicePreference(isMicCamToggled);
+                  if (isMicCamToggled) {
+                    await disableDevices();
+                  }
 
                   setIsSetupComplete(true);
                   return;
