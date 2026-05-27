@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { SignedIn, UserButton } from '@clerk/nextjs';
+import { Show, UserButton } from '@clerk/nextjs';
 
 import MobileNav from './MobileNav';
 import ThemeToggle from './ThemeToggle';
@@ -42,7 +42,7 @@ const Navbar = () => {
           <ThemeToggle />
         </div>
 
-        <SignedIn>
+        <Show when="signed-in">
           <UserButton 
             afterSignOutUrl="/sign-in"
             appearance={{
@@ -51,7 +51,7 @@ const Navbar = () => {
               }
             }}
           />
-        </SignedIn>
+        </Show>
 
         <MobileNav />
       </div>
