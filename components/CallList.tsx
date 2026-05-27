@@ -19,9 +19,11 @@ const CallList = ({ type }: { type: "ended" | "upcoming" | "recordings" }) => {
   const { toast } = useToast();
 
   useEffect(() => {
+    let isCancelled = false;
+
     const fetchRecordings = async () => {
       if (!callRecordings?.length) {
-        setRecordings([]);
+        if (!isCancelled) setRecordings([]);
         return;
       }
 
@@ -35,12 +37,15 @@ const CallList = ({ type }: { type: "ended" | "upcoming" | "recordings" }) => {
           ),
         );
 
+        if (isCancelled) return;
+
         const newRecordings = callData
           .filter((c) => c.recordings?.length > 0)
           .flatMap((c) => c.recordings);
 
         setRecordings(newRecordings);
       } catch (error) {
+        if (isCancelled) return;
         console.error("Error fetching recordings:", error);
         toast({ title: "Error", description: "Failed to fetch recordings.", variant: "destructive" });
         setRecordings([]);
@@ -48,6 +53,10 @@ const CallList = ({ type }: { type: "ended" | "upcoming" | "recordings" }) => {
     };
 
     if (type === "recordings") fetchRecordings();
+
+    return () => {
+      isCancelled = true;
+    };
   }, [type, callRecordings, toast]);
 
   if (isLoading) return <CallListSkeleton />;
