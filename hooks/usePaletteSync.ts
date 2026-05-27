@@ -1,13 +1,10 @@
 'use client';
 
 import { useEffect, useCallback, useRef } from 'react';
-import { useCallStateHooks } from '@stream-io/video-react-sdk';
 
 export const usePaletteSync = (enabled: boolean) => {
-  const { useLocalParticipant } = useCallStateHooks();
-  const localParticipant = useLocalParticipant();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const extractColor = useCallback(() => {
     // Find the local video element
@@ -54,13 +51,11 @@ export const usePaletteSync = (enabled: boolean) => {
     const avgG = Math.round(g / count);
     const avgB = Math.round(b / count);
 
-    // Boost saturation slightly for a better UI look
-    const max = Math.max(avgR, avgG, avgB);
-    const min = Math.min(avgR, avgG, avgB);
-    const l = (max + min) / 2;
+    // Relative luminance for better perceptual check
+    const luminance = 0.299 * avgR + 0.587 * avgG + 0.114 * avgB;
     
-    // If it's too dark or too light, default to a neutral theme
-    if (l < 20 || l > 240) {
+    // Default to white if too dark or too light
+    if (luminance < 25 || luminance > 230) {
       document.documentElement.style.setProperty('--accent-primary', '255, 255, 255');
       document.documentElement.style.setProperty('--accent-primary-muted', '255, 255, 255, 0.15');
       return;

@@ -38,22 +38,22 @@ class ErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className="flex h-screen w-full flex-col items-center justify-center gap-6 bg-dark-2 text-white">
-          <div className="flex flex-col items-center gap-4 rounded-xl bg-dark-1 p-8 text-center">
+        <div className="flex h-screen w-full flex-col items-center justify-center gap-6 bg-bg-primary text-fg-primary">
+          <div className="flex flex-col items-center gap-4 rounded-swift-xl border border-border-subtle bg-bg-elevated p-8 text-center">
             <h2 className="text-2xl font-bold">Something went wrong</h2>
-            <p className="max-w-md text-sky-1">
+            <p className="max-w-md text-fg-secondary">
               {this.state.error?.message || 'An unexpected error occurred'}
             </p>
             <div className="flex gap-4">
               <Button
                 onClick={this.handleReset}
-                className="bg-blue-1 hover:bg-blue-1/90"
+                className="rounded-swift bg-fg-primary px-5 py-2.5 text-sm font-medium text-bg-primary hover:opacity-90 transition-opacity"
               >
                 Try Again
               </Button>
               <Button
                 onClick={() => window.location.href = '/'}
-                className="bg-dark-3 hover:bg-dark-3/90"
+                className="rounded-swift bg-accent-muted border border-border-subtle px-5 py-2.5 text-sm font-medium text-fg-primary hover:bg-accent-hover transition-colors"
               >
                 Go Home
               </Button>

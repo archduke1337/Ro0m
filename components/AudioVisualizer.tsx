@@ -8,6 +8,7 @@ const AudioVisualizer = () => {
   const { mediaStream, isMute } = useMicrophoneState();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationRef = useRef<number>();
+  const audioContextRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode>();
   const sourceRef = useRef<MediaStreamAudioSourceNode>();
 
@@ -28,7 +29,10 @@ const AudioVisualizer = () => {
       return;
     }
 
-    const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+    if (!audioContextRef.current) {
+      audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+    }
+    const audioContext = audioContextRef.current;
     const analyser = audioContext.createAnalyser();
     const source = audioContext.createMediaStreamSource(mediaStream);
     source.connect(analyser);
@@ -89,7 +93,6 @@ const AudioVisualizer = () => {
     return () => {
       if (animationRef.current) cancelAnimationFrame(animationRef.current);
       source.disconnect();
-      audioContext.close();
     };
   }, [mediaStream, isMute]);
 

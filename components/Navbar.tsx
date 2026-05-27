@@ -26,7 +26,7 @@ const Navbar = () => {
         {/* Command Palette Trigger */}
         <button 
           type="button"
-          onClick={() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true, ctrlKey: true }))}
+          onClick={() => window.dispatchEvent(new CustomEvent('open-command-palette'))}
           className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-swift bg-accent-muted border border-border-subtle hover:bg-accent-hover transition-colors group"
           aria-label="Open command palette"
         >
