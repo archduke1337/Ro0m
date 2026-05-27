@@ -196,22 +196,26 @@ const CommandPalette = () => {
       // Only handle navigation keys when palette is open
       if (!open) return;
 
+      const count = filteredCommands.length;
+
       switch (e.key) {
         case 'ArrowDown':
           e.preventDefault();
+          if (count === 0) break;
           setSelectedIndex((prev) => 
-            prev < filteredCommands.length - 1 ? prev + 1 : 0
+            prev < count - 1 ? prev + 1 : 0
           );
           break;
         case 'ArrowUp':
           e.preventDefault();
+          if (count === 0) break;
           setSelectedIndex((prev) => 
-            prev > 0 ? prev - 1 : filteredCommands.length - 1
+            prev > 0 ? prev - 1 : count - 1
           );
           break;
         case 'Enter':
           e.preventDefault();
-          if (filteredCommands[selectedIndex]) {
+          if (selectedIndex >= 0 && selectedIndex < count) {
             filteredCommands[selectedIndex].action();
           }
           break;
@@ -232,7 +236,7 @@ const CommandPalette = () => {
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('open-command-palette', handleOpen);
     };
-  }, [open, filteredCommands, selectedIndex]);
+  }, [open, filteredCommands.length, selectedIndex]);
 
   // Reset selection when search changes
   useEffect(() => {
