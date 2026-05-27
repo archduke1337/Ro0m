@@ -21,14 +21,16 @@ const MeetingStatsHUD = ({ isOpen, onClose }: MeetingStatsHUDProps) => {
   const { useCallStatsReport } = useCallStateHooks();
   const statsReport = useCallStatsReport();
 
+  const hasStats = !!statsReport?.publisherStats;
+
   // Extract relevant stats from the report
-  const latency = statsReport?.publisherStats?.averageRoundTripTimeInMs || 0;
-  const width = statsReport?.publisherStats?.highestFrameWidth || 0;
-  const height = statsReport?.publisherStats?.highestFrameHeight || 0;
-  const resolution = width > 0 ? `${width}x${height}` : 'N/A';
-  const fps = statsReport?.publisherStats?.highestFramesPerSecond || 0;
-  const bitrate = (statsReport?.publisherStats?.totalBytesSent || 0) / 1024; // Simple kb estimate
-  const jitter = statsReport?.publisherStats?.averageJitterInMs || 0;
+  const latency = statsReport?.publisherStats?.averageRoundTripTimeInMs ?? 0;
+  const width = statsReport?.publisherStats?.highestFrameWidth ?? 0;
+  const height = statsReport?.publisherStats?.highestFrameHeight ?? 0;
+  const resolution = width > 0 ? `${width}x${height}` : '—';
+  const fps = statsReport?.publisherStats?.highestFramesPerSecond ?? 0;
+  const bitrate = (statsReport?.publisherStats?.totalBytesSent ?? 0) / 1024;
+  const jitter = statsReport?.publisherStats?.averageJitterInMs ?? 0;
 
   const StatItem = ({ label, value, icon: Icon, unit = '' }: StatItemProps) => (
     <div className="flex items-center justify-between py-2 border-b border-white/[0.05] last:border-0">
@@ -74,13 +76,13 @@ const MeetingStatsHUD = ({ isOpen, onClose }: MeetingStatsHUDProps) => {
           <div className="p-4 space-y-1">
             <StatItem 
               label="Latency" 
-              value={latency} 
+              value={hasStats ? latency : '—'} 
               icon={Zap} 
               unit="ms" 
             />
             <StatItem 
               label="Bitrate" 
-              value={bitrate.toFixed(1)} 
+              value={hasStats ? bitrate.toFixed(1) : '—'} 
               icon={BarChart3} 
               unit="kb" 
             />
@@ -91,12 +93,12 @@ const MeetingStatsHUD = ({ isOpen, onClose }: MeetingStatsHUDProps) => {
             />
             <StatItem 
               label="FPS" 
-              value={fps} 
+              value={hasStats ? fps : '—'} 
               icon={Activity} 
             />
             <StatItem 
               label="Jitter" 
-              value={jitter.toFixed(1)} 
+              value={hasStats ? jitter.toFixed(1) : '—'} 
               icon={Activity} 
               unit="ms" 
             />
