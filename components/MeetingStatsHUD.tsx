@@ -109,10 +109,10 @@ const MeetingStatsHUD = ({ isOpen, onClose }: MeetingStatsHUDProps) => {
             <div className="flex items-center gap-2">
               <div className={cn(
                 "size-2 rounded-full",
-                latency < 100 ? "bg-system-success" : latency < 300 ? "bg-system-warning" : "bg-system-error"
+                !hasStats ? "bg-fg-tertiary" : latency < 100 ? "bg-system-success" : latency < 300 ? "bg-system-warning" : "bg-system-error"
               )} />
               <span className="text-[10px] font-medium text-fg-tertiary uppercase tracking-wider">
-                Connection: {latency < 100 ? 'Stable' : latency < 300 ? 'Fair' : 'Poor'}
+                Connection: {!hasStats ? 'Gathering' : latency < 100 ? 'Stable' : latency < 300 ? 'Fair' : 'Poor'}
               </span>
             </div>
           </div>
