@@ -31,6 +31,15 @@ const MeetingReactions = () => {
   const [reactions, setReactions] = useState<Reaction[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const { playSound } = useSounds();
+  const timersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
+
+  useEffect(() => {
+    const timers = timersRef.current;
+    return () => {
+      timers.forEach((timer) => clearTimeout(timer));
+      timers.clear();
+    };
+  }, []);
 
   const addReaction = useCallback((emoji: string) => {
     const id = generateId();
@@ -40,9 +49,11 @@ const MeetingReactions = () => {
     playSound('pop');
     
     // Remove reaction after animation completes
-    setTimeout(() => {
+    const timer = setTimeout(() => {
+      timersRef.current.delete(timer);
       setReactions((prev) => prev.filter((r) => r.id !== id));
     }, 3000);
+    timersRef.current.add(timer);
   }, [playSound]);
 
   return (
