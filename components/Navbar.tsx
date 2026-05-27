@@ -44,7 +44,6 @@ const Navbar = () => {
 
         <Show when="signed-in">
           <UserButton 
-            afterSignOutUrl="/sign-in"
             appearance={{
               elements: {
                 avatarBox: "size-9 ring-2 ring-border-subtle hover:ring-border transition-all",
