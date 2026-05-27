@@ -15,15 +15,28 @@ const SOUND_URLS: Record<SoundType, string> = {
 
 export const useSounds = () => {
   const audioRefs = useRef<Partial<Record<SoundType, HTMLAudioElement>>>({});
+  const failedSoundsRef = useRef<Set<SoundType>>(new Set());
 
   const playSound = useCallback((type: SoundType) => {
     // Only play on client side
     if (typeof window === 'undefined') return;
 
+    // Don't retry sounds that failed to load
+    if (failedSoundsRef.current.has(type)) return;
+
     try {
       if (!audioRefs.current[type]) {
-        audioRefs.current[type] = new Audio(SOUND_URLS[type]);
-        audioRefs.current[type]!.volume = 0.2; // Keep it subtle
+        const audio = new Audio(SOUND_URLS[type]);
+        audio.volume = 0.2; // Keep it subtle
+        audio.preload = 'auto';
+        
+        // Handle load errors gracefully
+        audio.addEventListener('error', () => {
+          failedSoundsRef.current.add(type);
+          audioRefs.current[type] = undefined;
+        }, { once: true });
+        
+        audioRefs.current[type] = audio;
       }
 
       const audio = audioRefs.current[type];
