@@ -3,12 +3,17 @@
 import { useUser } from "@clerk/nextjs";
 import { useStreamVideoClient } from "@stream-io/video-react-sdk";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import { getCallType, getMeetingLink } from "@/lib/meeting-utils";
+import { copyToClipboard } from "@/lib/utils";
+
+const emptySubscribe = () => () => {};
+const getClientOrigin = () => window.location.origin;
+const getServerOrigin = () => "";
 
 const InfoRow = ({
   label,
@@ -35,34 +40,17 @@ const PersonalRoom = () => {
   const client = useStreamVideoClient();
   const { toast } = useToast();
   const [isStartingRoom, setIsStartingRoom] = useState(false);
-  
-  const copyToClipboard = (text: string) => {
-    if (!text) return;
-
-    const copyWithFallback = () => {
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        document.execCommand('copy');
-        toast({ title: "Copied", description: "Meeting invitation copied to clipboard" });
-      } catch {
-        toast({ title: "Error", description: "Failed to copy invitation", variant: "destructive" });
-      }
-      document.body.removeChild(textarea);
-    };
-
-    navigator.clipboard.writeText(text).then(() => {
-      toast({ title: "Copied", description: "Meeting invitation copied to clipboard" });
-    }).catch(() => {
-      copyWithFallback();
-    });
-  };
+  const origin = useSyncExternalStore(
+    emptySubscribe,
+    getClientOrigin,
+    getServerOrigin,
+  );
 
   const meetingId = user?.id;
+  const ownerName = user?.username || user?.firstName || user?.fullName;
+  const roomTopic = ownerName
+    ? `${ownerName}'s Meeting Room`
+    : "Personal Meeting Room";
 
   const startRoom = async () => {
     if (!client || !user || !meetingId) return;
@@ -76,7 +64,7 @@ const PersonalRoom = () => {
         data: {
           starts_at: new Date().toISOString(),
           custom: {
-            description: `${user.username || 'Your'}'s Meeting Room`,
+            description: roomTopic,
           },
         },
       });
@@ -99,8 +87,10 @@ const PersonalRoom = () => {
       setIsStartingRoom(false);
     }
   };
-  
-  const meetingLink = meetingId ? `${getMeetingLink(meetingId)}?personal=true` : '';
+
+  const meetingLink = meetingId
+    ? `${getMeetingLink(meetingId, origin)}?personal=true`
+    : "";
 
   return (
     <section className="flex size-full flex-col gap-8 text-fg-primary">
@@ -112,7 +102,7 @@ const PersonalRoom = () => {
       
       {/* Info Card */}
       <div className="rounded-swift-lg border border-border-subtle bg-bg-elevated p-6 xl:max-w-[600px]">
-        <InfoRow label="Topic" value={`${user?.username || 'Your'}'s Meeting Room`} />
+        <InfoRow label="Topic" value={roomTopic} />
         <InfoRow label="Meeting ID" value={meetingId || ''} />
         <InfoRow label="Invite Link" value={meetingLink} />
       </div>
@@ -129,9 +119,14 @@ const PersonalRoom = () => {
         <Button
           className="rounded-swift bg-accent-muted border border-border-subtle px-6 py-2.5 text-sm font-medium text-fg-primary hover:bg-accent-hover transition-colors flex items-center gap-2"
           disabled={!meetingId}
-          onClick={() => {
-            const inviteText = `Join my meeting room!\n\nTopic: ${user?.username}'s Meeting Room\nMeeting ID: ${meetingId}\nJoin Link: ${meetingLink}`;
-            copyToClipboard(inviteText);
+          onClick={async () => {
+            const inviteText = `Join my meeting room!\n\nTopic: ${roomTopic}\nMeeting ID: ${meetingId}\nJoin Link: ${meetingLink}`;
+            const copied = await copyToClipboard(inviteText);
+            toast(
+              copied
+                ? { title: "Copied", description: "Meeting invitation copied to clipboard" }
+                : { title: "Error", description: "Failed to copy invitation", variant: "destructive" },
+            );
           }}
         >
           <Image
