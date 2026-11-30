@@ -1,9 +1,5 @@
-export const getMeetingLink = (id: string) => {
-  if (typeof window === 'undefined') {
-    return `/meeting/${id}`;
-  }
-
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
+export const getMeetingLink = (id: string, origin?: string) => {
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL?.trim();
   if (baseUrl) {
     try {
       const parsed = new URL(baseUrl);
@@ -11,11 +7,15 @@ export const getMeetingLink = (id: string) => {
         return `${baseUrl.replace(/\/$/, '')}/meeting/${id}`;
       }
     } catch {
-      // Invalid URL, fall through to window.location.origin
+      // Invalid URL, fall through to origin/relative path
     }
   }
 
-  return `${window.location.origin}/meeting/${id}`;
+  if (origin) {
+    return `${origin.replace(/\/$/, '')}/meeting/${id}`;
+  }
+
+  return `/meeting/${id}`;
 };
 
 export const getCallType = () =>

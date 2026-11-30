@@ -8,21 +8,21 @@ const RETRY_DELAY_MS = 1500;
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export const useGetCallById = (id?: string | string[] | null) => {
-  const [call, setCall] = useState<Call>();
-  const [isCallLoading, setIsCallLoading] = useState(true);
+  const [result, setResult] = useState<{ call?: Call; resolvedKey: string | null }>({
+    resolvedKey: null,
+  });
 
   const client = useStreamVideoClient();
   const callId = Array.isArray(id) ? id[0] : id;
   const preferredCallType = getCallType();
+  const activeKey =
+    client && callId && callId.trim() !== '' ? `${preferredCallType}:${callId}` : null;
 
   useEffect(() => {
-    if (!client || !callId || callId.trim() === '') {
-      setCall(undefined);
-      setIsCallLoading(false);
+    if (!client || !callId || callId.trim() === '' || !activeKey) {
       return;
     }
 
-    setIsCallLoading(true);
     let isCancelled = false;
 
     const loadCall = async (retryCount = 0) => {
@@ -34,8 +34,7 @@ export const useGetCallById = (id?: string | string[] | null) => {
 
         if (calls.length > 0) {
           const matchingCall = calls.find((candidate) => candidate.type === preferredCallType);
-          setCall(matchingCall || calls[0]);
-          setIsCallLoading(false);
+          setResult({ call: matchingCall || calls[0], resolvedKey: activeKey });
         } else if (retryCount < MAX_RETRIES) {
           // Call may not be queryable immediately after creation
           await delay(RETRY_DELAY_MS);
@@ -43,15 +42,13 @@ export const useGetCallById = (id?: string | string[] | null) => {
             await loadCall(retryCount + 1);
           }
         } else {
-          setCall(undefined);
-          setIsCallLoading(false);
+          setResult({ call: undefined, resolvedKey: activeKey });
         }
       } catch (error) {
         if (isCancelled) return;
 
         console.error(error);
-        setCall(undefined);
-        setIsCallLoading(false);
+        setResult({ call: undefined, resolvedKey: activeKey });
       }
     };
 
@@ -60,7 +57,10 @@ export const useGetCallById = (id?: string | string[] | null) => {
     return () => {
       isCancelled = true;
     };
-  }, [client, callId, preferredCallType]);
+  }, [client, callId, preferredCallType, activeKey]);
+
+  const call = activeKey && result.resolvedKey === activeKey ? result.call : undefined;
+  const isCallLoading = Boolean(activeKey && result.resolvedKey !== activeKey);
 
   return { call, isCallLoading };
 };
