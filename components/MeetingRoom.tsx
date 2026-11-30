@@ -46,12 +46,6 @@ const MeetingRoom = () => {
   const [isPaletteSyncEnabled, setIsPaletteSyncEnabled] = useState(false);
   const [isFocusModeEnabled, setIsFocusModeEnabled] = useState(false);
   
-  // Refs for values used in keyboard handlers to avoid stale closures
-  const isPaletteSyncEnabledRef = useRef(isPaletteSyncEnabled);
-  const isFocusModeEnabledRef = useRef(isFocusModeEnabled);
-  isPaletteSyncEnabledRef.current = isPaletteSyncEnabled;
-  isFocusModeEnabledRef.current = isFocusModeEnabled;
-  
   const { 
     useCallCallingState, 
     useLocalParticipant,
@@ -75,8 +69,11 @@ const MeetingRoom = () => {
   // Refs for values used in promise callbacks to avoid stale closures
   const isMuteRef = useRef(isMute);
   const isCameraMuteRef = useRef(isCameraMute);
-  isMuteRef.current = isMute;
-  isCameraMuteRef.current = isCameraMute;
+
+  useEffect(() => {
+    isMuteRef.current = isMute;
+    isCameraMuteRef.current = isCameraMute;
+  }, [isMute, isCameraMute]);
 
   // Handle participant join/leave sounds & Dynamic Island
   useEffect(() => {

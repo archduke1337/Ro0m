@@ -17,6 +17,21 @@ interface StatItemProps {
   unit?: string;
 }
 
+const StatItem = ({ label, value, icon: Icon, unit = '' }: StatItemProps) => (
+  <div className="flex items-center justify-between py-2 border-b border-white/[0.05] last:border-0">
+    <div className="flex items-center gap-3">
+      <div className="p-1.5 rounded-swift bg-white/[0.05]">
+        <Icon size={14} className="text-fg-tertiary" />
+      </div>
+      <span className="text-sm font-medium text-fg-secondary">{label}</span>
+    </div>
+    <div className="flex items-baseline gap-1">
+      <span className="text-sm font-mono font-bold text-fg-primary">{value}</span>
+      {unit && <span className="text-[10px] font-medium text-fg-tertiary uppercase">{unit}</span>}
+    </div>
+  </div>
+);
+
 const MeetingStatsHUD = ({ isOpen, onClose }: MeetingStatsHUDProps) => {
   const { useCallStatsReport } = useCallStateHooks();
   const statsReport = useCallStatsReport();
@@ -29,23 +44,8 @@ const MeetingStatsHUD = ({ isOpen, onClose }: MeetingStatsHUDProps) => {
   const height = statsReport?.publisherStats?.highestFrameHeight ?? 0;
   const resolution = width > 0 ? `${width}x${height}` : '—';
   const fps = statsReport?.publisherStats?.highestFramesPerSecond ?? 0;
-  const bitrate = (statsReport?.publisherStats?.totalBytesSent ?? 0) / 1024;
+  const dataSentKb = (statsReport?.publisherStats?.totalBytesSent ?? 0) / 1024;
   const jitter = statsReport?.publisherStats?.averageJitterInMs ?? 0;
-
-  const StatItem = ({ label, value, icon: Icon, unit = '' }: StatItemProps) => (
-    <div className="flex items-center justify-between py-2 border-b border-white/[0.05] last:border-0">
-      <div className="flex items-center gap-3">
-        <div className="p-1.5 rounded-swift bg-white/[0.05]">
-          <Icon size={14} className="text-fg-tertiary" />
-        </div>
-        <span className="text-sm font-medium text-fg-secondary">{label}</span>
-      </div>
-      <div className="flex items-baseline gap-1">
-        <span className="text-sm font-mono font-bold text-fg-primary">{value}</span>
-        {unit && <span className="text-[10px] font-medium text-fg-tertiary uppercase">{unit}</span>}
-      </div>
-    </div>
-  );
 
   return (
     <AnimatePresence>
@@ -81,10 +81,10 @@ const MeetingStatsHUD = ({ isOpen, onClose }: MeetingStatsHUDProps) => {
               unit="ms" 
             />
             <StatItem 
-              label="Bitrate" 
-              value={hasStats ? bitrate.toFixed(1) : '—'} 
+              label="Data Sent" 
+              value={hasStats ? dataSentKb.toFixed(1) : '—'} 
               icon={BarChart3} 
-              unit="kb" 
+              unit="KB" 
             />
             <StatItem 
               label="Resolution" 
