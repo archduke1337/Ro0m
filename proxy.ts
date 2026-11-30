@@ -18,13 +18,19 @@ export default clerkMiddleware(async (auth, req) => {
     } catch {
       return Response.json(
         { error: 'Unauthorized' },
-        { status: 401 }
+        {
+          status: 401,
+          headers: {
+            'Cache-Control': 'no-store, private',
+            Vary: 'Cookie',
+          },
+        }
       );
     }
     return;
   }
 
-  if (protectedRoute(req)) auth.protect();
+  if (protectedRoute(req)) await auth.protect();
 });
 
 export const config = {
