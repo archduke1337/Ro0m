@@ -17,17 +17,7 @@ const StreamVideoProvider = ({ children }: { children: ReactNode }) => {
   const prevClientRef = useRef<StreamVideoClient | undefined>(undefined);
 
   useEffect(() => {
-    if (!isLoaded) return;
-
-    if (!user) {
-      setVideoClient(undefined);
-      setConnectionError(null);
-      return;
-    }
-
-    if (!API_KEY) {
-      setVideoClient(undefined);
-      setConnectionError('Stream API key is missing. Set NEXT_PUBLIC_STREAM_API_KEY.');
+    if (!isLoaded || !user || !API_KEY) {
       return;
     }
 
@@ -98,20 +88,26 @@ const StreamVideoProvider = ({ children }: { children: ReactNode }) => {
 
   if (!isLoaded) return <Loader />;
 
-  if (connectionError) {
+  const missingApiKeyError = !API_KEY
+    ? 'Stream API key is missing. Set NEXT_PUBLIC_STREAM_API_KEY.'
+    : null;
+  const effectiveError = user ? missingApiKeyError || connectionError : null;
+  const activeVideoClient = user && API_KEY ? videoClient : undefined;
+
+  if (effectiveError) {
     return (
       <div className="flex-center h-screen w-full bg-bg-primary px-6 text-center text-fg-primary">
         <div className="max-w-md rounded-swift-lg border border-border-subtle bg-bg-elevated p-6">
           <h2 className="text-lg font-semibold">Unable to start video client</h2>
-          <p className="mt-2 text-sm text-fg-secondary">{connectionError}</p>
+          <p className="mt-2 text-sm text-fg-secondary">{effectiveError}</p>
         </div>
       </div>
     );
   }
 
-  if (!videoClient) return <Loader />;
+  if (!activeVideoClient) return <Loader />;
 
-  return <StreamVideo client={videoClient}>{children}</StreamVideo>;
+  return <StreamVideo client={activeVideoClient}>{children}</StreamVideo>;
 };
 
 export default StreamVideoProvider;
