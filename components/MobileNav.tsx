@@ -4,7 +4,14 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-import { Sheet, SheetClose, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet';
 import { sidebarLinks } from '@/constants';
 import { cn } from '@/lib/utils';
 
@@ -15,15 +22,24 @@ const MobileNav = () => {
     <section className="w-full max-w-[264px]">
       <Sheet>
         <SheetTrigger asChild>
-          <Image
-            src="/icons/hamburger.svg"
-            width={32}
-            height={32}
-            alt="Menu"
-            className="cursor-pointer sm:hidden opacity-80 hover:opacity-100 transition-opacity"
-          />
+          <button
+            type="button"
+            aria-label="Open navigation menu"
+            className="flex items-center justify-center rounded-swift p-1 sm:hidden opacity-80 hover:opacity-100 transition-opacity"
+          >
+            <Image
+              src="/icons/hamburger.svg"
+              width={32}
+              height={32}
+              alt=""
+            />
+          </button>
         </SheetTrigger>
         <SheetContent side="left" className="border-r border-border-subtle bg-bg-primary p-6">
+          <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
+          <SheetDescription className="sr-only">
+            Navigate between Ro0m workspace pages
+          </SheetDescription>
           <Link href="/" className="flex items-center gap-2">
             <Image
               src="/icons/logo.svg"
@@ -44,6 +60,7 @@ const MobileNav = () => {
                       <Link
                         href={item.route}
                         key={item.label}
+                        aria-current={isActive ? 'page' : undefined}
                         className={cn(
                           'flex gap-4 items-center p-4 rounded-swift w-full max-w-60 transition-all duration-200',
                           'hover:bg-accent-muted',

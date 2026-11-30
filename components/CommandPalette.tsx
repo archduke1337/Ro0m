@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTheme } from 'next-themes';
-import { Dialog, DialogContent } from './ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from './ui/dialog';
 import { 
   Video, 
   Users, 
@@ -43,7 +43,15 @@ const CommandPalette = () => {
     router.push(path);
     setOpen(false);
     setSearch('');
+    setSelectedIndex(0);
   }, [router]);
+
+  const handleOpenChange = useCallback((nextOpen: boolean) => {
+    setOpen(nextOpen);
+    if (!nextOpen) {
+      setSelectedIndex(0);
+    }
+  }, []);
 
   // Play sound when opening
   useEffect(() => {
@@ -101,7 +109,7 @@ const CommandPalette = () => {
       icon: <Plus size={18} />,
       shortcut: 'N',
       action: () => {
-        setOpen(false);
+        handleOpenChange(false);
         // Trigger the new meeting modal - dispatch custom event
         window.dispatchEvent(new CustomEvent('open-instant-meeting'));
       },
@@ -113,7 +121,7 @@ const CommandPalette = () => {
       icon: <LinkIcon size={18} />,
       shortcut: 'J',
       action: () => {
-        setOpen(false);
+        handleOpenChange(false);
         window.dispatchEvent(new CustomEvent('open-join-meeting'));
       },
       category: 'actions',
@@ -124,7 +132,7 @@ const CommandPalette = () => {
       icon: <Calendar size={18} />,
       shortcut: 'S',
       action: () => {
-        setOpen(false);
+        handleOpenChange(false);
         window.dispatchEvent(new CustomEvent('open-schedule-meeting'));
       },
       category: 'actions',
@@ -136,7 +144,7 @@ const CommandPalette = () => {
       icon: <Sun size={18} />,
       action: () => {
         setTheme('light');
-        setOpen(false);
+        handleOpenChange(false);
       },
       category: 'theme',
     },
@@ -146,7 +154,7 @@ const CommandPalette = () => {
       icon: <Moon size={18} />,
       action: () => {
         setTheme('dark');
-        setOpen(false);
+        handleOpenChange(false);
       },
       category: 'theme',
     },
@@ -156,7 +164,7 @@ const CommandPalette = () => {
       icon: <Monitor size={18} />,
       action: () => {
         setTheme('system');
-        setOpen(false);
+        handleOpenChange(false);
       },
       category: 'theme',
     },
@@ -168,16 +176,23 @@ const CommandPalette = () => {
       action: () => signOut({ redirectUrl: '/sign-in' }),
       category: 'account',
     },
-  ], [navigate, setTheme, signOut]);
+  ], [navigate, handleOpenChange, setTheme, signOut]);
 
   // Filter commands based on search
-  const filteredCommands = commands.filter((cmd) =>
-    cmd.label.toLowerCase().includes(search.toLowerCase())
+  const filteredCommands = useMemo(
+    () =>
+      commands.filter((cmd) =>
+        cmd.label.toLowerCase().includes(search.toLowerCase())
+      ),
+    [commands, search]
   );
   const commandsRef = useRef(filteredCommands);
-  commandsRef.current = filteredCommands;
   const selectedIndexRef = useRef(selectedIndex);
-  selectedIndexRef.current = selectedIndex;
+
+  useEffect(() => {
+    commandsRef.current = filteredCommands;
+    selectedIndexRef.current = selectedIndex;
+  }, [filteredCommands, selectedIndex]);
 
   // Group by category
   const groupedCommands = {
@@ -193,7 +208,7 @@ const CommandPalette = () => {
       // Toggle palette
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
-        setOpen((prev) => !prev);
+        handleOpenChange(!open);
         return;
       }
 
@@ -226,28 +241,20 @@ const CommandPalette = () => {
           } }
           break;
         case 'Escape':
-          setOpen(false);
+          handleOpenChange(false);
           break;
       }
     };
-    const handleOpen = () => setOpen((prev) => !prev);
+    const handleOpen = () => handleOpenChange(!open);
 
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('open-command-palette', handleOpen);
-
-    // Reset selection when closed
-    if (!open) setSelectedIndex(0);
 
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('open-command-palette', handleOpen);
     };
-  }, [open]);
-
-  // Reset selection when search changes
-  useEffect(() => {
-    setSelectedIndex(0);
-  }, [search]);
+  }, [open, handleOpenChange]);
 
   const renderCategory = (
     title: string, 
@@ -315,8 +322,12 @@ const CommandPalette = () => {
   let accountStart = themeStart + groupedCommands.theme.length;
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="max-w-[560px] p-0 border border-border-subtle bg-bg-elevated rounded-swift-xl overflow-hidden">
+        <DialogTitle className="sr-only">Command Palette</DialogTitle>
+        <DialogDescription className="sr-only">
+          Search and execute navigation, meeting, theme, and account commands.
+        </DialogDescription>
         {/* Search Input */}
         <div className="border-b border-border-subtle p-4">
           <label htmlFor="command-palette-input" className="sr-only">
@@ -343,7 +354,10 @@ const CommandPalette = () => {
               type="text"
               placeholder="Type a command or search…"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setSelectedIndex(0);
+              }}
               className="flex-1 bg-transparent text-fg-primary text-base placeholder:text-fg-tertiary focus:outline-none"
               autoFocus
             />

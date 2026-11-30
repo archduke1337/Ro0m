@@ -1,6 +1,6 @@
 "use client";
 import { ReactNode } from "react";
-import { Dialog, DialogContent } from "./ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "./ui/dialog";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import Image from "next/image";
@@ -43,9 +43,10 @@ const MeetingModal = ({
               </div>
             </div>
           )}
-          <h1 className={cn("text-xl font-semibold tracking-tight text-center", className)}>
+          <DialogTitle className={cn("text-xl font-semibold tracking-tight text-center", className)}>
             {title}
-          </h1>
+          </DialogTitle>
+          <DialogDescription className="sr-only">{title}</DialogDescription>
           {children}
           <Button
             type="button"

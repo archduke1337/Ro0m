@@ -19,6 +19,7 @@ const Sidebar = () => {
             <Link
               href={item.route}
               key={item.label}
+              aria-current={isActive ? 'page' : undefined}
               className={cn(
                 'flex gap-4 items-center p-4 rounded-swift transition-all duration-200',
                 'hover:bg-accent-muted',

@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Dialog, DialogContent } from './ui/dialog';
-import { X } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from './ui/dialog';
 
 interface ShortcutGroup {
   title: string;
@@ -66,15 +65,12 @@ const ShortcutsHelp = () => {
       <DialogContent className="max-w-[520px] p-0 border border-border-subtle bg-bg-elevated rounded-swift-xl overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border-subtle px-6 py-4">
-          <h2 className="text-lg font-semibold text-fg-primary">Keyboard Shortcuts</h2>
-          <button 
-            type="button"
-            onClick={() => setOpen(false)}
-            className="p-1 rounded-swift hover:bg-accent-muted transition-colors"
-            aria-label="Close keyboard shortcuts"
-          >
-            <X size={18} className="text-fg-tertiary" />
-          </button>
+          <DialogTitle className="text-lg font-semibold text-fg-primary">
+            Keyboard Shortcuts
+          </DialogTitle>
+          <DialogDescription className="sr-only">
+            Available keyboard shortcuts for navigation, actions, and meeting room controls.
+          </DialogDescription>
         </div>
 
         {/* Shortcuts List */}
