@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 
-import { cn } from "@/lib/utils";
+import { cn, copyToClipboard } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { useToast } from "./ui/use-toast";
 
@@ -59,9 +59,17 @@ const MeetingCard = ({
               {!buttonIcon1 && buttonText}
             </Button>
             <Button
-              onClick={() => {
-                navigator.clipboard.writeText(link);
-                toast({ title: "Link Copied" });
+              onClick={async () => {
+                const copied = await copyToClipboard(link);
+                toast(
+                  copied
+                    ? { title: "Link Copied" }
+                    : {
+                        title: "Unable to copy link",
+                        description: "Please copy the meeting link manually.",
+                        variant: "destructive",
+                      }
+                );
               }}
               className="rounded-swift bg-accent-muted border border-border-subtle px-4 py-2 text-sm font-medium text-fg-primary hover:bg-accent-hover transition-colors"
             >

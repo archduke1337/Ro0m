@@ -1,4 +1,3 @@
-/* eslint-disable camelcase */
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -13,6 +12,7 @@ import ReactDatePicker from 'react-datepicker';
 import { useToast } from './ui/use-toast';
 import { Input } from './ui/input';
 import { getCallType, getMeetingLink } from '@/lib/meeting-utils';
+import { copyToClipboard } from '@/lib/utils';
 import { HomeCardSkeleton } from './Skeleton';
 
 const generateId = () => {
@@ -186,8 +186,6 @@ const MeetingTypeList = () => {
       </section>
     );
   }
-  
-  const meetingLink = callDetail?.id ? getMeetingLink(callDetail.id) : '';
 
   return (
     <section className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
@@ -261,9 +259,20 @@ const MeetingTypeList = () => {
           isOpen={meetingState === 'isScheduleMeeting'}
           onClose={() => setMeetingState(undefined)}
           title="Meeting Created"
-          handleClick={() => {
-            navigator.clipboard.writeText(meetingLink);
-            toast({ title: 'Link Copied' });
+          handleClick={async () => {
+            const link = callDetail?.id
+              ? getMeetingLink(callDetail.id, window.location.origin)
+              : '';
+            const copied = await copyToClipboard(link);
+            toast(
+              copied
+                ? { title: 'Link Copied' }
+                : {
+                    title: 'Unable to copy link',
+                    description: 'Please copy the meeting link manually.',
+                    variant: 'destructive',
+                  }
+            );
           }}
           image={'/icons/checked.svg'}
           buttonIcon="/icons/copy.svg"
