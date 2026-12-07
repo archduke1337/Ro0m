@@ -68,6 +68,6 @@ npm run lint   # lint the codebase
 Deploy to Vercel (or any Node-compatible host) and configure the same environment variables from `.env.local`.
 
 ## License
-
+[![Open-Source Infrastructure Sponsored by Servers Are Up](https://serversareup.com/api/badges/open-source)](https://serversareup.com/open-source)
 This project is licensed under the MIT License.
 
